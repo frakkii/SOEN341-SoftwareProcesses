@@ -22,6 +22,9 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
     // Everyone who applied to one posting, most recent first (for the recruiter)
     List<Application> findByPostIdOrderByAppliedAtDesc(Integer postId);
 
+    // Every application to any of the given postings (the recruiter dashboard)
+    List<Application> findByPostIdIn(Collection<Integer> postIds);
+
     // Number of applications for each of the given postings
     interface PostingCount {
         Integer getPostId();

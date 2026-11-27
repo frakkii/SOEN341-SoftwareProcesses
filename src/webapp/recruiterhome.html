@@ -9,6 +9,7 @@
 </head>
 <body>
 <script src="js/recruiter.js"></script>
+<script src="js/recruiterDashboard.js"></script>
 
 <main class="wrap">
     <div class="rc-grid">
@@ -16,21 +17,30 @@
             <div class="rc-card rc-hero">
                 <div>
                     <h1>Welcome back, <span id="username">Recruiter</span></h1>
-                    <p>Here is where your hiring stands today.</p>
+                    <p id="heroLine">Here is where your hiring stands today.</p>
                 </div>
                 <a class="btn primary" href="createposting.html">Post a job</a>
             </div>
 
-            <div class="rc-stats" aria-label="Hiring summary">
+            <div class="rc-stats rc-stats-6" aria-label="Hiring summary">
                 <div><strong id="sOpen">-</strong><span>Open jobs</span></div>
                 <div><strong id="sApplicants">-</strong><span>Total applicants</span></div>
+                <div><strong id="sNew">-</strong><span>New this week</span></div>
+                <div><strong id="sAwaiting">-</strong><span>Awaiting review</span></div>
                 <div><strong id="sSoon">-</strong><span>Closing in 7 days</span></div>
                 <div><strong id="sClosed">-</strong><span>Closed jobs</span></div>
             </div>
 
             <section class="rc-card">
-                <div class="rc-sec-head"><h2>Your jobs</h2><a class="rc-link" href="recruiterpostings.html">See all</a></div>
-                <div id="jobs"><div class="rc-empty">Loading...</div></div>
+                <div class="rc-sec-head">
+                    <h2>Your jobs</h2>
+                    <div class="rc-tabs" role="tablist" aria-label="Which jobs to show">
+                        <button type="button" role="tab" id="tabActive" aria-selected="true" aria-controls="jobs" data-view="active">Active <b id="nActive"></b></button>
+                        <button type="button" role="tab" id="tabArchived" aria-selected="false" aria-controls="jobs" data-view="archived">Archived <b id="nArchived"></b></button>
+                    </div>
+                </div>
+                <div id="jobs" role="tabpanel" aria-live="polite"><div class="rc-empty">Loading...</div></div>
+                <div class="rc-sec-foot" id="jobsFoot" hidden><a class="rc-link" href="recruiterpostings.html">Manage all jobs</a></div>
             </section>
         </section>
 
@@ -42,16 +52,21 @@
                 <a class="btn" href="recruitersettings.html">Account settings</a>
             </section>
             <section class="rc-card">
+                <div class="rc-sec-head"><h2>Applicant pipeline</h2></div>
+                <div id="pipeline" class="rc-pipe"><div class="rc-empty">Loading...</div></div>
+            </section>
+            <section class="rc-card">
+                <div class="rc-sec-head"><h2>Recent activity</h2></div>
+                <ul id="activity" class="rc-feed"><li class="rc-empty">Loading...</li></ul>
+            </section>
+            <section class="rc-card">
                 <div class="rc-sec-head"><h2>Quick actions</h2></div>
                 <ul class="rc-list">
                     <li><a href="createposting.html">Post a new job</a></li>
                     <li><a href="recruiterpostings.html">Review applicants</a></li>
+                    <li><a href="recruiterpostings.html?show=Archived">Archived jobs</a></li>
                     <li><a href="recruitersettings.html">Settings</a></li>
                 </ul>
-            </section>
-            <section class="rc-card rc-tip">
-                <b>Recruiter tip</b>
-                <p>Respond to new applicants within 48 hours. Fast replies keep strong candidates engaged.</p>
             </section>
         </aside>
     </div>
@@ -59,36 +74,116 @@
 
 <script>
     const $ = id => document.getElementById(id);
-    const fmt = d => d ? new Date(String(d).slice(0, 10) + "T00:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "No deadline";
+    const D = window.CCRecruiterDashboard;
+    const esc = RC.esc;
+    const fmt = d => new Date(String(d).slice(0, 10) + "T00:00").toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+    const applicantsUrl = id => "recruiterapplicants.html?id=" + encodeURIComponent(id);
+    const SHOWN = 6;     // rows on the home page; the rest are on Manage postings
+
+    let groups = { active: [], archived: [] };
+    let view = "active";
+
+    function postingRow(p) {
+        const deadline = D.deadlineLabel(p, new Date(), fmt);
+        const status = p.status || "Open";
+        const badges = [
+            p.newApplicants ? `<span class="rc-pill new">${p.newApplicants} new</span>` : "",
+            p.awaitingReview ? `<span class="rc-pill wait">${p.awaitingReview} to review</span>` : ""
+        ].join("");
+        return `
+        <div class="rc-job">
+          <div class="logo">${esc((p.title || "J").charAt(0).toUpperCase())}</div>
+          <div class="info">
+            <a href="${applicantsUrl(p.id)}">${esc(p.title)}</a>
+            <small>${esc(p.location || "")} &middot; <span class="${deadline.soon ? "soon" : ""}">${esc(deadline.text)}</span></small>
+            <div class="rc-badges"><span class="rc-pill ${esc(status.toLowerCase())}">${esc(status)}</span>${badges}</div>
+          </div>
+          <div class="count"><b>${p.applicants || 0}</b><span>${p.applicants === 1 ? "applicant" : "applicants"}</span></div>
+          <div class="rc-row-actions">
+            <a class="btn" href="${applicantsUrl(p.id)}">Applicants</a>
+            <a class="btn ghost" href="recruiterpostings.html?edit=${encodeURIComponent(p.id)}">Edit</a>
+          </div>
+        </div>`;
+    }
+
+    function renderJobs() {
+        const items = groups[view];
+        const total = groups.active.length + groups.archived.length;
+        $("tabActive").setAttribute("aria-selected", view === "active");
+        $("tabArchived").setAttribute("aria-selected", view === "archived");
+        $("jobsFoot").hidden = items.length <= SHOWN;
+        if (items.length) {
+            $("jobs").innerHTML = items.slice(0, SHOWN).map(postingRow).join("");
+        } else if (!total) {
+            $("jobs").innerHTML = '<div class="rc-empty">You have no jobs yet.<br><a class="rc-link" href="createposting.html">Post your first job</a></div>';
+        } else if (view === "archived") {
+            $("jobs").innerHTML = '<div class="rc-empty">No archived jobs. Archive a job from Manage postings to hide it from job seekers.</div>';
+        } else {
+            $("jobs").innerHTML = '<div class="rc-empty">All your jobs are archived.<br><a class="rc-link" href="createposting.html">Post a new job</a></div>';
+        }
+    }
+
+    function renderPipeline(pipeline) {
+        const { total, bars } = D.pipelineBars(pipeline);
+        if (!total) {
+            $("pipeline").innerHTML = '<div class="rc-empty">No applicants yet. Candidates appear here once they apply.</div>';
+            return;
+        }
+        $("pipeline").innerHTML = bars.map(b => `
+          <div class="rc-pipe-row">
+            <span>${esc(b.label)}</span>
+            <div class="rc-bar" role="img" aria-label="${esc(b.label)}: ${b.count} of ${total}"><i class="st-${esc(b.label.toLowerCase().replace(/\s+/g, "-"))}" style="width:${b.pct}%"></i></div>
+            <b>${b.count}</b>
+          </div>`).join("");
+    }
+
+    function renderActivity(items) {
+        if (!items || !items.length) {
+            $("activity").innerHTML = '<li class="rc-empty">No activity yet. New applications and status changes show up here.</li>';
+            return;
+        }
+        const now = new Date();
+        $("activity").innerHTML = items.map(a => `
+          <li>
+            <span class="rc-av-sm">${esc((a.applicantName || "?").charAt(0).toUpperCase())}</span>
+            <a href="${applicantsUrl(a.postId)}">${esc(D.activityText(a))}</a>
+            <small>${esc(D.timeAgo(a.at, now))}</small>
+          </li>`).join("");
+    }
+
+    document.querySelectorAll(".rc-tabs [data-view]").forEach(tab =>
+        tab.addEventListener("click", () => { view = tab.dataset.view; renderJobs(); }));
 
     RC.ready.then(user => {
-      $("username").textContent = user.name;
-      $("coName").textContent = user.companyName || "Your company";
-      $("coLogo").textContent = (user.companyName || "C").charAt(0).toUpperCase();
-      $("coEmail").textContent = user.email;
-      return RC.api("/api/postings");
-    }).then(jobs => {
-      const today = new Date(); today.setHours(0, 0, 0, 0);
-      const days = j => j.applicationDeadline ? Math.ceil((new Date(String(j.applicationDeadline).slice(0, 10) + "T00:00") - today) / 864e5) : null;
-      const isOpen = j => String(j.status).toLowerCase() === "open";
-      const open = jobs.filter(isOpen);
-      $("sOpen").textContent = open.length;
-      $("sApplicants").textContent = jobs.reduce((n, j) => n + (j.applicants || 0), 0);
-      $("sSoon").textContent = open.filter(j => { const d = days(j); return d !== null && d >= 0 && d <= 7; }).length;
-      $("sClosed").textContent = jobs.length - open.length;
+        $("username").textContent = user.name;
+        $("coName").textContent = user.companyName || "Your company";
+        $("coLogo").textContent = (user.companyName || "C").charAt(0).toUpperCase();
+        $("coEmail").textContent = user.email;
+        return RC.api("/api/recruiter/dashboard");
+    }).then(data => {
+        const s = data.summary;
+        $("sOpen").textContent = s.openPostings;
+        $("sApplicants").textContent = s.totalApplicants;
+        $("sNew").textContent = s.newApplicants;
+        $("sAwaiting").textContent = s.awaitingReview;
+        $("sSoon").textContent = s.closingSoon;
+        $("sClosed").textContent = s.closedPostings;
+        if (s.awaitingReview) {
+            $("heroLine").textContent = D.plural(s.awaitingReview, "applicant") + " waiting for your review.";
+        }
 
-      $("jobs").innerHTML = jobs.length ? jobs.slice(0, 5).map(j => `
-        <div class="rc-job">
-          <div class="logo">${RC.esc((j.title || "J").charAt(0).toUpperCase())}</div>
-          <div class="info">
-            <a href="recruiterapplicants.html?id=${encodeURIComponent(j.id)}">${RC.esc(j.title)}</a>
-            <small>${RC.esc(j.location || "")} &middot; Apply by ${fmt(j.applicationDeadline)}</small>
-          </div>
-          <span class="rc-pill ${isOpen(j) ? "open" : "closed"}">${RC.esc(j.status || "")}</span>
-          <div class="count"><b>${j.applicants || 0}</b><span>applicants</span></div>
-        </div>`).join("") :
-        '<div class="rc-empty">You have no jobs yet.<br><a class="rc-link" href="createposting.html">Post your first job</a></div>';
-    }).catch(e => { $("jobs").innerHTML = `<div class="rc-empty">${RC.esc(e.message)}</div>`; });
+        groups = D.splitPostings(data.postings);
+        $("nActive").textContent = groups.active.length;
+        $("nArchived").textContent = groups.archived.length;
+        renderJobs();
+        renderPipeline(data.pipeline);
+        renderActivity(data.recentActivity);
+    }).catch(e => {
+        const msg = `<div class="rc-empty">Couldn't load your dashboard: ${esc(e.message)}</div>`;
+        $("jobs").innerHTML = msg;
+        $("pipeline").innerHTML = "";
+        $("activity").innerHTML = "";
+    });
 </script>
 </body>
 </html>

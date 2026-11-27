@@ -483,4 +483,61 @@ class RecruiterControllerTests {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Application not found."));
     }
+
+    // ---- Dashboard (Sprint 4, #191, AT-34) ---------------------------------
+
+    @Test
+    void dashboardSummarizesOnlyTheRecruitersOwnPostings() throws Exception {
+        MockHttpSession recruiter = loggedIn("Recruiter");
+        Integer open = createPosting(recruiter);
+        Integer closed = createPosting(recruiter);
+        Integer archived = createPosting(recruiter);
+        applyTo(open);
+        Long moved = applyTo(open);
+        applyTo(closed);
+        setPostingStatus(recruiter, closed, "Closed").andExpect(status().isOk());
+        setPostingStatus(recruiter, archived, "Archived").andExpect(status().isOk());
+        setStatus(recruiter, moved, "Interview").andExpect(status().isOk());
+        applyTo(createPosting(loggedIn("Recruiter")));      // another recruiter's applicant
+
+        mockMvc.perform(get("/api/recruiter/dashboard").session(recruiter))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.summary.openPostings").value(1))
+                .andExpect(jsonPath("$.summary.closedPostings").value(1))
+                .andExpect(jsonPath("$.summary.archivedPostings").value(1))
+                .andExpect(jsonPath("$.summary.totalApplicants").value(3))
+                .andExpect(jsonPath("$.summary.newApplicants").value(3))
+                .andExpect(jsonPath("$.summary.awaitingReview").value(2))
+                .andExpect(jsonPath("$.pipeline.Applied").value(2))
+                .andExpect(jsonPath("$.pipeline.Interview").value(1))
+                .andExpect(jsonPath("$.pipeline.Offered").value(0))
+                .andExpect(jsonPath("$.postings.length()").value(3))
+                .andExpect(jsonPath("$.postings[?(@.id == " + open + ")].applicants").value(2))
+                .andExpect(jsonPath("$.postings[?(@.id == " + archived + ")].status").value("Archived"))
+                .andExpect(jsonPath("$.recentActivity.length()").value(3))
+                .andExpect(jsonPath("$.recentActivity[0].applicationId").value(moved))
+                .andExpect(jsonPath("$.recentActivity[0].kind").value("STATUS_CHANGED"))
+                .andExpect(jsonPath("$.recentActivity[0].status").value("Interview"))
+                .andExpect(jsonPath("$.recentActivity[0].applicantName").value("Jane Doe"))
+                .andExpect(jsonPath("$.recentActivity[0].email").doesNotExist());
+    }
+
+    @Test
+    void dashboardForARecruiterWithNoPostingsIsEmpty() throws Exception {
+        mockMvc.perform(get("/api/recruiter/dashboard").session(loggedIn("Recruiter")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.summary.openPostings").value(0))
+                .andExpect(jsonPath("$.summary.totalApplicants").value(0))
+                .andExpect(jsonPath("$.postings.length()").value(0))
+                .andExpect(jsonPath("$.recentActivity.length()").value(0))
+                .andExpect(jsonPath("$.pipeline.Applied").value(0));
+    }
+
+    @Test
+    void dashboardRequiresARecruiter() throws Exception {
+        mockMvc.perform(get("/api/recruiter/dashboard"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/recruiter/dashboard").session(loggedIn("Job Seeker")))
+                .andExpect(status().isForbidden());
+    }
 }
