@@ -663,26 +663,27 @@ Regenerate this file with `.\create-acceptance-test-issues.ps1 -Markdown`.
 
 **Result:** _Not yet run (Pass / Fail, date, tester)_
 
-## #191 Recruiter dashboard summary (Sprint 3)
+## #191 Recruiter dashboard summary (Sprint 4)
 
-### AT-34: Recruiter sees a dashboard of their postings and applicant counts
+### AT-34: Recruiter sees a dashboard of their postings, applicants and recent activity
 
 - **User story:** #191 (Recruiter dashboard summary)
 - **Related tasks:** none yet
-- **Sprint:** 3
+- **Sprint:** 4
 
-**Given** I am logged in as a recruiter with an open posting that has applications and a closed posting; another recruiter has their own posting; a third recruiter has no postings
+**Given** I am logged in as a recruiter with an open posting that has applications (one moved to Interview, one Rejected), a closed posting and an archived posting; another recruiter has their own posting with an applicant; a third recruiter has no postings
 
 **Steps**
 1. Open Recruiter Home
 2. Review the summary tiles
-3. Review the Your jobs list
-4. Click a posting title
-5. Log in as the recruiter with no postings and open Recruiter Home
+3. Review the Active tab of Your jobs, then the Archived tab
+4. Review the Applicant pipeline and Recent activity cards
+5. Click a posting title, go back, and click Edit on a posting
+6. Log in as the recruiter with no postings and open Recruiter Home
 
-**Then** The tiles count my open jobs, total applicants, jobs closing in 7 days and closed jobs; each of my postings shows its status and number of applicants and the other recruiter's posting is not listed; clicking a title opens that posting's applicant list; the recruiter with no postings sees a no-jobs message with a link to post a first job
+**Then** The tiles count my open jobs, total applicants, applicants new this week, applicants awaiting review (still Applied), open jobs closing in 7 days and closed jobs; Active lists my open then closed postings with status, applicant count, new and to-review badges and a deadline note, and Archived lists only the archived one; the other recruiter's posting and applicant appear nowhere; the pipeline shows my applicants per stage; Recent activity lists the latest applications and status changes newest first, with the applicant's name only; clicking a title opens that posting's applicant list and Edit opens Manage postings with that posting's edit dialog; the recruiter with no postings sees zeros, a no-jobs message with a link to post a first job, and empty pipeline and activity messages
 
-**Automated coverage:** `RecruiterControllerTests.recruiterSeesTheirPostingsWithApplicantCounts`
+**Automated coverage:** `RecruiterControllerTests.dashboardSummarizesOnlyTheRecruitersOwnPostings, dashboardForARecruiterWithNoPostingsIsEmpty, dashboardRequiresARecruiter; RecruiterDashboardServiceTest (6 tests); recruiterDashboard.test.js (10 tests)`
 
 **Result:** _Not yet run (Pass / Fail, date, tester)_
 

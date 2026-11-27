@@ -26,7 +26,7 @@ $Stories = @{
     6  = @{ Sprint = 3; Title = 'Notifications and reminders';            Tasks = 63 }
     33 = @{ Sprint = 3; Title = 'Application analytics dashboard';         Tasks = 56 }
     10 = @{ Sprint = 3; Title = 'AI resume feedback';                     Tasks = 60 }
-    191 = @{ Sprint = 3; Title = 'Recruiter dashboard summary';            Tasks = @() }
+    191 = @{ Sprint = 4; Title = 'Recruiter dashboard summary';            Tasks = @() }
     193 = @{ Sprint = 3; Title = 'Job-search activity over time';          Tasks = 56 }
     190 = @{ Sprint = 3; Title = 'Sort job postings';                      Tasks = @() }
     189 = @{ Sprint = 3; Title = 'Cover letter with an application';       Tasks = @() }
@@ -228,11 +228,11 @@ $Tests = @(
        Auto  = 'PR #184: ResumeOptimizationControllerTests (14 tests, e.g. improvedResumeUsesOnlyAcceptedSuggestions, acceptedFiguresMustBeFilledInBeforeTheResumeIsMade, savingMakesTheImprovedResumeTheCurrentVersion, oldWordFilesAreRefused), DocxTextTest' }
 
     # ---- New Sprint 3 stories (#191, #193, #190, #189) ----
-    @{ Id = 'AT-34'; Story = 191; Title = 'Recruiter sees a dashboard of their postings and applicant counts'
-       Given = 'I am logged in as a recruiter with an open posting that has applications and a closed posting; another recruiter has their own posting; a third recruiter has no postings'
-       Steps = 'Open Recruiter Home', 'Review the summary tiles', 'Review the Your jobs list', 'Click a posting title', 'Log in as the recruiter with no postings and open Recruiter Home'
-       Then  = 'The tiles count my open jobs, total applicants, jobs closing in 7 days and closed jobs; each of my postings shows its status and number of applicants and the other recruiter''s posting is not listed; clicking a title opens that posting''s applicant list; the recruiter with no postings sees a no-jobs message with a link to post a first job'
-       Auto  = 'RecruiterControllerTests.recruiterSeesTheirPostingsWithApplicantCounts' }
+    @{ Id = 'AT-34'; Story = 191; Title = 'Recruiter sees a dashboard of their postings, applicants and recent activity'
+       Given = 'I am logged in as a recruiter with an open posting that has applications (one moved to Interview, one Rejected), a closed posting and an archived posting; another recruiter has their own posting with an applicant; a third recruiter has no postings'
+       Steps = 'Open Recruiter Home', 'Review the summary tiles', 'Review the Active tab of Your jobs, then the Archived tab', 'Review the Applicant pipeline and Recent activity cards', 'Click a posting title, go back, and click Edit on a posting', 'Log in as the recruiter with no postings and open Recruiter Home'
+       Then  = 'The tiles count my open jobs, total applicants, applicants new this week, applicants awaiting review (still Applied), open jobs closing in 7 days and closed jobs; Active lists my open then closed postings with status, applicant count, new and to-review badges and a deadline note, and Archived lists only the archived one; the other recruiter''s posting and applicant appear nowhere; the pipeline shows my applicants per stage; Recent activity lists the latest applications and status changes newest first, with the applicant''s name only; clicking a title opens that posting''s applicant list and Edit opens Manage postings with that posting''s edit dialog; the recruiter with no postings sees zeros, a no-jobs message with a link to post a first job, and empty pipeline and activity messages'
+       Auto  = 'RecruiterControllerTests.dashboardSummarizesOnlyTheRecruitersOwnPostings, dashboardForARecruiterWithNoPostingsIsEmpty, dashboardRequiresARecruiter; RecruiterDashboardServiceTest (6 tests); recruiterDashboard.test.js (10 tests)' }
     @{ Id = 'AT-35'; Story = 193; Title = 'Job seeker sees their activity over time update after applying'
        Given = 'I am logged in as a job seeker who has applied to jobs on different dates, and a second job seeker has no applications'
        Steps = 'Open My Applications', 'Review the Applications over time chart next to the status breakdown and history', 'Apply to another job, return to My Applications and click Refresh', 'Log in as the job seeker with no applications and open My Applications'
