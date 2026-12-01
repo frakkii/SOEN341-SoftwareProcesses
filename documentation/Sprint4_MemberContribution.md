@@ -22,6 +22,7 @@ For each member, list:
 - AI feature validation document (guidelines section 5.4), with the resume suggestions feature fully documented and a template for job matching: [AI_FEATURE_VALIDATION.md](ai_features/AI_FEATURE_VALIDATION.md)
 - This contribution log
 - Checked open PRs against each other on 2026-12-01: PR #208 and the dashboard branch merge cleanly and all tests pass together (156 backend, 65 frontend); PRs #205 and #208 conflict in 4 notification files. Recorded in the Sprint 4 plan
+- Static analysis (Sprint 4 section 5.3): added PMD, SpotBugs with FindSecBugs and ESLint to a new CI job that fails on any finding. The first run found 69 issues in 17 groups (SA-01 to SA-17); fixed or resolved each one in its own commit that names the finding and links the saved report, including a possible null-pointer crash in resume upload, lost exception causes, and the CSRF finding (mitigated by the SameSite session cookie, now guarded by a test). 2 new tests. Branch `quality/static-analysis`, [documentation/static_analysis/](static_analysis/README.md)
 - AI log: `AI_logs/Francesca/Sprint4/`
 - **Time spent:** _[...]_
 

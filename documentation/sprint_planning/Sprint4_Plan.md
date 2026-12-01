@@ -86,7 +86,7 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 | Requirement (guidelines section) | Status | Plan |
 |---|---|---|
 | Unit tests for all code, run automatically in CI (4) | Done and ongoing. `main` plus this branch: **214 unit tests, all passing: 152 backend (JUnit), 62 frontend (Node)**. CI runs both on every push and pull request | Every Sprint 4 pull request adds tests for its code |
-| Static analysis in the CI pipeline, findings fixed with commits linked to the reports (5.3) | **Not started** | Add one tool to `ci.yml` and keep its reports in `documentation/static_analysis/`. Options: SonarCloud (free for public repos; bugs, vulnerabilities, code smells and a page per analysis that commits can link to), or PMD and SpotBugs through Maven plus ESLint for `src/webapp/js` (no account needed). Fix commits name the rule and link the report |
+| Static analysis in the CI pipeline, findings fixed with commits linked to the reports (5.3) | **Done** (branch `quality/static-analysis`). PMD and SpotBugs with FindSecBugs on the backend, ESLint on the frontend, in a CI job that fails on any finding. The first run found 69 issues (SA-01 to SA-17); all are resolved, each in a commit that names its ID and links the report | Details, reports and the commit for each finding: [documentation/static_analysis/](../static_analysis/README.md). Keep the count at zero: fix new findings in the same PR, or turn a rule off in the config with a reason |
 | Code review on all Sprint 4 features, by someone other than the author (5.2) | Partly. Pull requests are used, but several Sprint 3 ones were merged by their author without review | Turn on branch protection for `main` (1 approving review, CI must pass). Reviews cover correctness, maintainability, security, performance, tests and docs |
 | Repository organization (5.1) | Mostly done: `src/backend`, `src/webapp`, tests next to each, `documentation/`, `minutes/`, `AI_logs/`, `.github/workflows/`, `submissions/` | Remaining: move `AI_logs/Audrey` and `AI_logs/Shanza` files into `SprintN/` folders like everyone else; rename `documentation/Sprint1_MemberContribution` to `.md`; move `src/backend/demo-data/*.sql` to a `scripts/` folder; remove the empty `backup_UserStories/`. A repository map is now in the README (Repository layout) |
 | AI feature validation (5.4) | Resume suggestions documented in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md); job matching has a template | Fill in the job matching section once it is built; run both features with a real API key once |
@@ -111,7 +111,6 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 ## Risks
 
 - **Second AI feature not started.** It's required, and it's the biggest Sprint 4 task. It needs an owner at the planning meeting, and TA approval if it differs from "AI job matching suggestions"
-- **No static analysis yet.** It's worth 10 of the 100 Sprint 4 points and needs reports and fix commits, so it can't be left to the last day
 - **No Anthropic API key.** Both AI features only run in demo mode until the team has a key. Decide who holds it, and test each feature once with a real key before the demo
 - **Code review.** Pull requests merged without a second reviewer lose code review points. Branch protection prevents this. As of 2026-12-01, PRs #205 and #208 have no reviews
 - **PRs #205 and #208 conflict.** Both change the notification code; the second one to merge has to resolve 4 conflicting files
@@ -126,7 +125,7 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 - [ ] Review and merge `feature/recruiter-dashboard` (#191), PR #205 and PR #208 (resolve the #205/#208 conflicts on whichever merges second)
 - [ ] Record TA approval for the team-proposed stories #206 and #207, and write AT-39 and AT-40
 - [ ] Build AI job matching with tests, acceptance test and validation section
-- [ ] Add static analysis to CI, fix its findings, store the reports in `documentation/static_analysis/`
+- [x] Add static analysis to CI, fix its findings, store the reports in `documentation/static_analysis/` (2026-12-01: 69 findings, all resolved)
 - [ ] Turn on branch protection for `main` (1 review, CI must pass)
 - [ ] Finish the repository cleanup listed above
 - [ ] Rerun all acceptance tests on the final build and record them in [RESULTS.md](../acceptance_tests/RESULTS.md)
