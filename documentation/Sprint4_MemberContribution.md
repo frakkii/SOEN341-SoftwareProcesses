@@ -1,6 +1,6 @@
 # Sprint 4 Member Contributions
 
-Started on 2026-11-26 from GitHub pull requests, branches and issues. Each member should check their own section, add anything missing (pull requests, reviews given, static analysis fixes, meetings), and fill in **Time spent**. **Planned** comes from the Sprint 4 planning meeting; the task split is in the [Sprint 4 plan](sprint_planning/Sprint4_Plan.md).
+Started on 2026-11-26 and updated on 2026-12-01 from GitHub pull requests, branches and issues. Each member should check their own section, add anything missing (pull requests, reviews given, static analysis fixes, meetings), and fill in **Time spent**. **Planned** comes from the Sprint 4 planning meeting; the task split is in the [Sprint 4 plan](sprint_planning/Sprint4_Plan.md).
 
 Repository: https://github.com/frakkii/SOEN341-SoftwareProcesses
 
@@ -21,6 +21,7 @@ For each member, list:
 - Sprint 4 plan with feature status, gaps, quality work and risks: [Sprint4_Plan.md](sprint_planning/Sprint4_Plan.md)
 - AI feature validation document (guidelines section 5.4), with the resume suggestions feature fully documented and a template for job matching: [AI_FEATURE_VALIDATION.md](ai_features/AI_FEATURE_VALIDATION.md)
 - This contribution log
+- Checked open PRs against each other on 2026-12-01: PR #208 and the dashboard branch merge cleanly and all tests pass together (156 backend, 65 frontend); PRs #205 and #208 conflict in 4 notification files. Recorded in the Sprint 4 plan
 - AI log: `AI_logs/Francesca/Sprint4/`
 - **Time spent:** _[...]_
 
@@ -52,6 +53,11 @@ For each member, list:
 ## Hirushi Rathnayaka (40237379)
 **Planned:** _[...]_
 
+- Wrote two team-proposed user stories with acceptance criteria and tasks: #206 (notification category preferences) and #207 (application stage durations)
+- Notification category preferences (#206): per-user, per-role settings on the Notifications page, all categories on by default; turning one off stops future notifications of that type and keeps existing ones. `NotificationPreference` entity, migration `V12`, read and update endpoints
+- Application stage durations (#207): each application's stage history is recorded when it is submitted and on every status change, and the dashboard shows time spent in each stage, with "History unavailable" for older applications. `ApplicationStatusHistory` entity, migration `V13`
+- Tests: 4 backend and 3 frontend; CI passes (147 backend, 55 frontend)
+- Both in PR [#208](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/208) (open, branch `sprint4-hiru-notifications-analytics`)
 - _[...]_
 - **Time spent:** _[...]_
 

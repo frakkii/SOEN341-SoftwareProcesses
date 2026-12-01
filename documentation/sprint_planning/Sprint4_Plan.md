@@ -15,7 +15,7 @@ We plan Sprint 4 the same way as Sprint 3 (as the Sprint 4 guidelines ask): each
 
 ## Team
 
-Responsibilities are to be agreed at the Sprint 4 planning meeting. The table lists only the Sprint 4 work already on GitHub as of 2026-11-26.
+Responsibilities are to be agreed at the Sprint 4 planning meeting. The table lists only the Sprint 4 work already on GitHub as of 2026-12-01.
 
 | Name | GitHub | Sprint 4 responsibilities |
 |---|---|---|
@@ -24,12 +24,12 @@ Responsibilities are to be agreed at the Sprint 4 planning meeting. The table li
 | Donald Champ | dchamp214 | _to be agreed_ |
 | Shanza Riasat | Shanza687 | Real-time job seeker notifications: PR #205 (open) |
 | Mario Habib | MarioHabib33 | _to be agreed_ |
-| Hirushi Rathnayaka | hirurathnayaka77 | _to be agreed_ |
+| Hirushi Rathnayaka | hirurathnayaka77 | Notification category preferences (#206) and application stage durations (#207): PR #208 (open) |
 | Dani Tannir | datannir-bit | _to be agreed_ |
 
 ## Features
 
-Status as of 2026-11-26, from the code on `main`, open pull requests and branches.
+Status as of 2026-12-01, from the code on `main`, open pull requests and branches.
 
 | # | Feature (Sprint 4 guidelines) | Status | What is left |
 |---|---|---|---|
@@ -37,7 +37,7 @@ Status as of 2026-11-26, from the code on `main`, open pull requests and branche
 | 2 | Job search and listings | Done (Sprint 2): search and filter by keyword, location, industry and job type; job details page | Sort by newest or deadline (#190, AT-36) not built |
 | 3 | Job application submission and tracking | Done (Sprints 2 and 3): apply with confirmation, full status lifecycle, history with search, filter and sort | Withdraw an application (#34, tasks #52 to #55) and cover letters (#189, AT-37) not built |
 | 4 | Recruiter dashboard and job posting management | **Done.** Create, edit, close, archive and restore postings; applicants per posting with status, date and search filters; status updates (Sprint 3). **Recruiter dashboard (#191) added in Sprint 4**, see below | Merge `feature/recruiter-dashboard` after review |
-| 5 | Notifications and analytics | Done (Sprint 3): notifications page, unread badge, status, interview and new-applicant notifications, deadline reminder job; job seeker analytics dashboard | Real-time push (PR #205) under review. Deadline reminders only go to saved jobs, and saving jobs (#7, #62) isn't built, so AT-26 is still blocked |
+| 5 | Notifications and analytics | Done (Sprint 3): notifications page, unread badge, status, interview and new-applicant notifications, deadline reminder job; job seeker analytics dashboard | Under review: real-time push (PR #205) and notification category preferences plus application stage durations (PR #208, stories #206 and #207, see below). Deadline reminders only go to saved jobs, and saving jobs (#7, #62) isn't built, so AT-26 is still blocked |
 | 6 | AI-enhanced features (at least two) | **One of two.** AI resume suggestions done (Sprint 3, #10) | **AI job matching not started** (no issue, branch or code). Both features need the validation in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md) |
 
 ### 4. Recruiter dashboard (story #191)
@@ -50,6 +50,24 @@ Status as of 2026-11-26, from the code on `main`, open pull requests and branche
 | Frontend: Recruiter Home with six tiles, Active/Archived tabs, new and to-review badges, deadline notes, Applicants and Edit links, pipeline card, recent activity feed, empty states, phone layout. Manage postings now accepts `?edit=<id>` and `?show=Archived` | frakkii | _new_ | Done: branch `feature/recruiter-dashboard` |
 | Tests: `RecruiterDashboardServiceTest` (6), 3 endpoint tests in `RecruiterControllerTests`, `recruiterDashboard.test.js` (10) | frakkii | _new_ | Done, all passing |
 | Acceptance test AT-34, rewritten for the dashboard | frakkii | _new_ | Passed 2026-11-26 ([RESULTS.md](../acceptance_tests/RESULTS.md)) |
+
+### 5. Notification preferences and stage durations (stories #206, #207)
+
+Two team-proposed stories (labeled `human-generated`), both delivered in PR #208. Under the Sprint 4 guidelines, new team-proposed features need the TA's approval; record it in the minutes or on the issues.
+
+**#206** As a signed-in user, I want to turn notification categories on or off so I receive the alerts that matter to me.
+**#207** As a job seeker, I want to see how long each application spends at each hiring stage so I can tell which applications may need a follow-up.
+
+| Task | Assignee | Issue | Status |
+|---|---|---|---|
+| Backend: per-user, per-role category preferences (`NotificationPreference`, migration `V12`), read and update endpoints, all categories on by default, disabled categories stop future notifications but keep old ones | hirurathnayaka77 | #206 | In review: PR #208 |
+| Frontend: category settings on the Notifications page, for the user's role only, with loading, saved and error states | hirurathnayaka77 | #206 | In review: PR #208 |
+| Backend: stage history (`ApplicationStatusHistory`, migration `V13`) recorded when an application is submitted and on each status change; durations returned only with the job seeker's own applications | hirurathnayaka77 | #207 | In review: PR #208 |
+| Frontend: stage durations on the application dashboard (completed stages and time in the current stage), with "History unavailable" for older applications | hirurathnayaka77 | #207 | In review: PR #208 |
+| Tests: 4 backend, 3 frontend (PR #208: 147 backend and 55 frontend, all passing in CI) | hirurathnayaka77 | #206, #207 | In review: PR #208 |
+| Acceptance tests AT-39 (#206) and AT-40 (#207) | _to be agreed_ | _new_ | Not written; both issues already list acceptance criteria to base them on |
+
+PR #208 and `feature/recruiter-dashboard` merge without conflicts, and the combined code passes all tests (156 backend, 65 frontend; checked 2026-12-01). **PR #208 conflicts with PR #205** in `NotificationService.java`, `NotificationControllerTests.java`, `notifications.js` and `shell.js`, so whichever merges second must resolve those conflicts and rerun the tests.
 
 ### 6. AI job matching (second AI feature)
 
@@ -84,6 +102,8 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 | AT-36: Job seeker sorts postings by newest or by deadline | #190 | Not built | _create_ |
 | AT-37: Job seeker attaches a cover letter to an application | #189 | Not built | _create_ |
 | AT-38: AI job matching | _new_ | Not written | _create_ |
+| AT-39: Notification category preferences | #206 | Not written (PR #208 in review) | _create_ |
+| AT-40: Application stage durations | #207 | Not written (PR #208 in review) | _create_ |
 | AT-26: Deadline reminders (from Sprint 3) | #6 | Blocked until saved jobs exist (#62) | #155 |
 
 AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of them on the final build before the demo.
@@ -93,7 +113,9 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 - **Second AI feature not started.** It's required, and it's the biggest Sprint 4 task. It needs an owner at the planning meeting, and TA approval if it differs from "AI job matching suggestions"
 - **No static analysis yet.** It's worth 10 of the 100 Sprint 4 points and needs reports and fix commits, so it can't be left to the last day
 - **No Anthropic API key.** Both AI features only run in demo mode until the team has a key. Decide who holds it, and test each feature once with a real key before the demo
-- **Code review.** Pull requests merged without a second reviewer lose code review points. Branch protection prevents this
+- **Code review.** Pull requests merged without a second reviewer lose code review points. Branch protection prevents this. As of 2026-12-01, PRs #205 and #208 have no reviews
+- **PRs #205 and #208 conflict.** Both change the notification code; the second one to merge has to resolve 4 conflicting files
+- **TA approval for #206 and #207.** Both are new team-proposed features; get approval recorded before they merge
 - **Deadline reminders can't be demoed** until saved jobs (#62) exist
 
 ## Before the sprint ends
@@ -101,7 +123,8 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 - [ ] Sprint 4 planning meeting: assign the open work above, record the minutes in `minutes/`
 - [ ] Get TA approval for any new or changed team-proposed feature
 - [ ] Create issues for the _new_ tasks and AT-34 to AT-38, link them to their stories, and add them to the board
-- [ ] Review and merge `feature/recruiter-dashboard` (#191) and PR #205
+- [ ] Review and merge `feature/recruiter-dashboard` (#191), PR #205 and PR #208 (resolve the #205/#208 conflicts on whichever merges second)
+- [ ] Record TA approval for the team-proposed stories #206 and #207, and write AT-39 and AT-40
 - [ ] Build AI job matching with tests, acceptance test and validation section
 - [ ] Add static analysis to CI, fix its findings, store the reports in `documentation/static_analysis/`
 - [ ] Turn on branch protection for `main` (1 review, CI must pass)
