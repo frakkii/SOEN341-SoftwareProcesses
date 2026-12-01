@@ -15,7 +15,7 @@ For each member, list:
 ## Maria-Francesca Staicu (40324837)
 **Planned:** _from the Sprint 4 planning meeting_
 
-- Recruiter dashboard (Sprint 4 feature 4, story #191): `GET /api/recruiter/dashboard` with posting counts, applicant counts (total, new this week, awaiting review), applicants per stage, per-posting counts and recent activity, for the recruiter's own postings only and with no applicant contact details. Rebuilt Recruiter Home with six tiles, Active/Archived tabs, new and to-review badges, deadline notes, Applicants and Edit links, a pipeline card, an activity feed and empty states. Manage postings now opens a posting's edit dialog from `?edit=<id>`. Branch `feature/recruiter-dashboard`
+- Recruiter dashboard (Sprint 4 feature 4, story #191): `GET /api/recruiter/dashboard` with posting counts, applicant counts (total, new this week, awaiting review), applicants per stage, per-posting counts and recent activity, for the recruiter's own postings only and with no applicant contact details. Rebuilt Recruiter Home with six tiles, Active/Archived tabs, new and to-review badges, deadline notes, Applicants and Edit links, a pipeline card, an activity feed and empty states. Manage postings now opens a posting's edit dialog from `?edit=<id>`. Branch `feature/recruiter-dashboard`, PR [#209](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/209) (merged 2026-12-01). Closed stories #8, #9 and #191 with notes on where each part was done
 - Tests: `RecruiterDashboardServiceTest` (6), 3 dashboard tests in `RecruiterControllerTests`, `recruiterDashboard.test.js` (10). All 214 unit tests pass (152 backend, 62 frontend)
 - AT-34 rewritten for the dashboard and run by hand on 2026-11-26: passed ([RESULTS.md](acceptance_tests/RESULTS.md)). Merged AT-34 to AT-37 (written at the end of Sprint 3) into the acceptance test script
 - Sprint 4 plan with feature status, gaps, quality work and risks: [Sprint4_Plan.md](sprint_planning/Sprint4_Plan.md)
@@ -40,7 +40,7 @@ For each member, list:
 ## Shanza Riasat (40337845)
 **Planned:** _[...]_
 
-- Real-time job seeker notifications (job seekers are notified when a new posting is added): PR [#205](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/205) (open)
+- Real-time job seeker notifications (job seekers are notified when a new posting is added): PR [#205](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/205) (merged 2026-12-01)
 - _[...]_
 - **Time spent:** _[...]_
 
