@@ -19,6 +19,17 @@
         <p>Search open postings by keyword, location, category or job type.</p>
     </div>
 
+    <!-- AI job matching: drawn by js/jobs.js from js/jobRecommendations.js; hidden for recruiters -->
+    <section class="recs hidden" id="recs" aria-labelledby="recs-title">
+        <div class="results-bar">
+            <h2 id="recs-title">Recommended for you</h2>
+            <span class="muted recs-count" id="recs-count" aria-live="polite"></span>
+        </div>
+        <span class="ai-badge hidden" id="recs-badge"></span>
+        <div class="recs-list" id="recs-list" aria-busy="true"></div>
+        <p class="ai-notice hidden" id="recs-notice"></p>
+    </section>
+
     <form class="card search" id="search" role="search">
         <div class="field">
             <label for="q">Keyword</label>
@@ -57,6 +68,7 @@
 
 <script src="js/notificationLogic.js"></script>
 <script src="js/shell.js"></script>
+<script src="js/jobRecommendations.js"></script>
 <script src="js/jobs.js"></script>
 </body>
 </html>

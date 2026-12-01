@@ -1,15 +1,12 @@
 # Sprint 4 Plan
 
-**Team:** DASM (CareerConnect)
-**Sprint 4:** ends _[due date / lab demo date]_
-**Board:** CareerConnect Project Board (GitHub Projects), columns To Do → In Progress → In Review → Done
-
+**Team:** DASM (CareerConnect)   
 We plan Sprint 4 the same way as Sprint 3 (as the Sprint 4 guidelines ask): each feature maps to user stories, each story is split into frontend, backend, database and testing tasks as GitHub issues, and each story has at least one acceptance test in [ACCEPTANCE_TESTS.md](../acceptance_tests/ACCEPTANCE_TESTS.md). Sprint 4 adds a quality focus: static analysis in CI, code review on every pull request, a cleaner repository, and documented validation of the AI features.
 
 ## Sprint objectives
 
 1. **Finish, connect and test all six features** from the Sprint 4 guidelines (status below) for the final demo
-2. **Two AI features, finished and validated.** AI resume suggestions are done (Sprint 3). **AI job matching is not started** and is the largest piece of Sprint 4 work
+2. **Two AI features, finished and validated.** AI resume suggestions are done (Sprint 3). AI job matching is built (branch `feature/ai-job-matching`, in review); both still need one run with a real API key
 3. **Quality and maintenance:** unit tests for all code running in CI, a static analysis tool in CI with its findings fixed and linked to commits, a reviewer other than the author on every Sprint 4 pull request, and a reorganized repository
 4. **Records:** meeting minutes, a contribution log per member, a Sprint 4 AI log and PDF report per member, and the Sprint 4 summary report
 
@@ -19,7 +16,7 @@ Responsibilities are to be agreed at the Sprint 4 planning meeting. The table li
 
 | Name | GitHub | Sprint 4 responsibilities |
 |---|---|---|
-| Maria-Francesca Staicu | frakkii | Recruiter dashboard (feature 4, story #191); Sprint 4 plan, AI feature validation document, contribution log |
+| Maria-Francesca Staicu | frakkii | Recruiter dashboard (feature 4, story #191); AI job matching (feature 6); Sprint 4 plan, AI feature validation document, contribution log |
 | Audrey Prevost | MothMother | _to be agreed_ (branch `audrey_sprint4` exists, no commits of its own yet) |
 | Donald Champ | dchamp214 | _to be agreed_ |
 | Shanza Riasat | Shanza687 | Real-time job seeker notifications: PR #205 (merged 2026-12-01) |
@@ -71,15 +68,15 @@ PR #208 merged cleanly with the dashboard work and passed all tests with it (che
 
 ### 6. AI job matching (second AI feature)
 
-The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles and resumes*. Suggested split (to confirm at the planning meeting; a changed or team-proposed version must be approved by the TA first):
+The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles and resumes*. Built as named in the guidelines, so no TA approval for a changed feature is needed. Still to do: a user story issue for it (AT-38 is written against "new story, no issue yet").
 
 | Task | Assignee | Issue | Status |
 |---|---|---|---|
-| User story and acceptance test (AT-38) | _to be agreed_ | _new_ | Not started |
-| Backend: `GET /api/jobs/recommendations`, which ranks open postings for the logged-in job seeker from their current resume and profile, using the existing Claude client (`AiConfig`, `ResumeContentReader`), structured output with a reason per match, and a demo mode without an API key, like the resume feature | _to be agreed_ | _new_ | Not started |
-| Frontend: "Recommended for you" on the job seeker home or jobs page, with each job's reason and an AI notice | _to be agreed_ | _new_ | Not started |
-| Tests: ranking only returns open postings the seeker hasn't applied to, no resume, no postings, API errors, demo mode | _to be agreed_ | _new_ | Not started |
-| Validation section in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md) | _to be agreed_ | _new_ | Template ready |
+| User story and acceptance test (AT-38) | frakkii | _new_ | AT-38 written in [ACCEPTANCE_TESTS.md](../acceptance_tests/ACCEPTANCE_TESTS.md); story issue not created yet |
+| Backend: `GET /api/jobs/recommendations` (job seekers only). Candidates are open postings with a deadline today or later that the seeker hasn't applied to, at most 25 sent to Claude (keyword pre-selection when there are more). Reuses `AiConfig`, `ResumeContentReader` and the Claude call and error handling now shared in `ClaudeCalls`; structured output (`JobMatches`) with a reason and shared keywords per match; made-up ids and keywords not in the posting are dropped; result reused for 15 minutes while nothing changes. Demo mode without an API key ranks by keyword overlap and labels every reason as a demo | frakkii | _new_ | Done: branch `feature/ai-job-matching` |
+| Frontend: "Recommended for you" on the Postings page (`jobs.html`), with each job's reason, shared keywords, the AI notice and a demo label; loading, no resume, no postings, no matches and error states with retry. Display logic in `js/jobRecommendations.js` | frakkii | _new_ | Done: branch `feature/ai-job-matching` |
+| Tests: 33 backend (`JobRecommendationControllerTests`, `JobRecommendationServiceTest`, `DemoJobMatcherTest`, `ClaudeJobMatcherTest`, `AiConfigTest`), 12 frontend (`jobRecommendations.test.js`): open, not applied, no resume, no postings, made-up ids, demo mode, 401 and 403. All 186 backend and 74 frontend tests pass | frakkii | _new_ | Done: branch `feature/ai-job-matching` |
+| Validation section in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md) | frakkii | _new_ | Done in demo mode; a run with a real API key is still to do |
 
 ## Quality and maintenance
 
@@ -89,7 +86,7 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 | Static analysis in the CI pipeline, findings fixed with commits linked to the reports (5.3) | **Not started** | Add one tool to `ci.yml` and keep its reports in `documentation/static_analysis/`. Options: SonarCloud (free for public repos; bugs, vulnerabilities, code smells and a page per analysis that commits can link to), or PMD and SpotBugs through Maven plus ESLint for `src/webapp/js` (no account needed). Fix commits name the rule and link the report |
 | Code review on all Sprint 4 features, by someone other than the author (5.2) | Partly. Pull requests are used, but several Sprint 3 ones were merged by their author without review | Turn on branch protection for `main` (1 approving review, CI must pass). Reviews cover correctness, maintainability, security, performance, tests and docs |
 | Repository organization (5.1) | Mostly done: `src/backend`, `src/webapp`, tests next to each, `documentation/`, `minutes/`, `AI_logs/`, `.github/workflows/`, `submissions/` | Remaining: move `AI_logs/Audrey` and `AI_logs/Shanza` files into `SprintN/` folders like everyone else; rename `documentation/Sprint1_MemberContribution` to `.md`; move `src/backend/demo-data/*.sql` to a `scripts/` folder; remove the empty `backup_UserStories/`. A repository map is now in the README (Repository layout) |
-| AI feature validation (5.4) | Resume suggestions documented in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md); job matching has a template | Fill in the job matching section once it is built; run both features with a real API key once |
+| AI feature validation (5.4) | Both features documented in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md), validated in demo mode | Run both features with a real API key once and record the results there |
 | Meeting minutes | No Sprint 4 meeting recorded yet | Record each Sprint 4 meeting with [TEMPLATE.md](../../minutes/TEMPLATE.md) |
 | Contribution and AI logs | Started: [Sprint4_MemberContribution.md](../Sprint4_MemberContribution.md) | Each member fills in their section and adds `AI_logs/<name>/Sprint4/` with a Sprint 4 PDF report |
 
@@ -101,7 +98,7 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 | AT-35: Job seeker sees their activity over time update after applying | #193 | Not run (the chart exists, from #162) | _create_ |
 | AT-36: Job seeker sorts postings by newest or by deadline | #190 | Not built | _create_ |
 | AT-37: Job seeker attaches a cover letter to an application | #189 | Not built | _create_ |
-| AT-38: AI job matching | _new_ | Not written | _create_ |
+| AT-38: Job seeker gets AI job recommendations with a reason for each | _new_ | Written; automated parts pass (demo mode). Not run by hand yet | _create_ |
 | AT-39: Notification category preferences | #206 | Not written (PR #208 in review) | _create_ |
 | AT-40: Application stage durations | #207 | Not written (PR #208 in review) | _create_ |
 | AT-26: Deadline reminders (from Sprint 3) | #6 | Blocked until saved jobs exist (#62) | #155 |
@@ -110,7 +107,7 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 
 ## Risks
 
-- **Second AI feature not started.** It's required, and it's the biggest Sprint 4 task. It needs an owner at the planning meeting, and TA approval if it differs from "AI job matching suggestions"
+- **Second AI feature only tested in demo mode.** AI job matching is built and in review, but like resume suggestions it has never run against the real Claude API
 - **No static analysis yet.** It's worth 10 of the 100 Sprint 4 points and needs reports and fix commits, so it can't be left to the last day
 - **No Anthropic API key.** Both AI features only run in demo mode until the team has a key. Decide who holds it, and test each feature once with a real key before the demo
 - **Code review.** Pull requests merged without a second reviewer lose code review points. Branch protection prevents this. PRs #205 and #209 were merged on 2026-12-01 without reviews, and #208 has none yet
@@ -126,7 +123,8 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 - [x] Merge the recruiter dashboard (PR #209) and real-time notifications (PR #205), 2026-12-01, both without reviews
 - [ ] Review and merge PR #208 after Hiru resolves its conflicts with `main`
 - [ ] Record TA approval for the team-proposed stories #206 and #207, and write AT-39 and AT-40
-- [ ] Build AI job matching with tests, acceptance test and validation section
+- [x] Build AI job matching with tests, acceptance test and validation section (branch `feature/ai-job-matching`)
+- [ ] Review and merge AI job matching, create its user story issue, and run AT-38 by hand
 - [ ] Add static analysis to CI, fix its findings, store the reports in `documentation/static_analysis/`
 - [ ] Turn on branch protection for `main` (1 review, CI must pass)
 - [ ] Finish the repository cleanup listed above
