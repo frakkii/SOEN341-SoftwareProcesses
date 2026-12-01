@@ -16,6 +16,17 @@
         <exclude name="GuardLogStatement"/>
         <!-- SA-11: configured below instead -->
         <exclude name="AssignmentInOperand"/>
+        <!-- SA-14: configured below instead -->
+        <exclude name="UseUtilityClass"/>
+    </rule>
+
+    <!-- SA-14: the @SpringBootApplication class only has main(), but Spring creates it as a
+         configuration bean, so it can't get the private constructor this rule asks for -->
+    <rule ref="category/java/design.xml/UseUtilityClass">
+        <properties>
+            <property name="violationSuppressXPath"
+                      value="//ClassDeclaration[pmd-java:hasAnnotation('org.springframework.boot.autoconfigure.SpringBootApplication')]"/>
+        </properties>
     </rule>
 
     <!-- SA-11: still flags assignments hidden inside conditions, but allows the standard
