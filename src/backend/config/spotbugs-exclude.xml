@@ -13,4 +13,24 @@
         <Bug pattern="SPRING_CSRF_PROTECTION_DISABLED"/>
     </Match>
 
+    <!-- SA-04: the text block is the XML of a generated .docx. Its line breaks must be "\n" on
+         every system: "%n" would make Windows write "\r\n", so the same resume would give
+         different files depending on where the app runs. -->
+    <Match>
+        <Class name="com.example.demo.service.DocxWriter"/>
+        <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+    </Match>
+
+    <!-- SA-05: "may expose internal representation" (30 findings). They are all one of:
+         Spring beans injected into controllers and services, which are shared singletons by
+         design; records used as request and response bodies, which Jackson builds and reads once;
+         and resume file bytes (Resume.data, GeneratedFile.data, ResumeContent.pdf), where a
+         defensive copy would double the memory used for every upload and download. -->
+    <Match>
+        <Or>
+            <Bug pattern="EI_EXPOSE_REP"/>
+            <Bug pattern="EI_EXPOSE_REP2"/>
+        </Or>
+    </Match>
+
 </FindBugsFilter>
