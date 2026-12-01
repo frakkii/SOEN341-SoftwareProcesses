@@ -19,7 +19,7 @@ Responsibilities are to be agreed at the Sprint 4 planning meeting. The table li
 
 | Name | GitHub | Sprint 4 responsibilities |
 |---|---|---|
-| Maria-Francesca Staicu | frakkii | Recruiter dashboard (feature 4, story #191); Sprint 4 plan, AI feature validation document, contribution log |
+| Maria-Francesca Staicu | frakkii | Recruiter dashboard (feature 4, story #191); static analysis in CI; Sprint 4 plan, AI feature validation document, contribution log |
 | Audrey Prevost | MothMother | _to be agreed_ (branch `audrey_sprint4` exists, no commits of its own yet) |
 | Donald Champ | dchamp214 | _to be agreed_ |
 | Shanza Riasat | Shanza687 | Real-time job seeker notifications: PR #205 (merged 2026-12-01) |
