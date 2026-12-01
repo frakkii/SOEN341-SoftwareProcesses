@@ -43,6 +43,7 @@ public class EmployerUser {
     private String password;
 
     protected EmployerUser() {
+        // Only for JPA, which creates entities through a no-argument constructor
     }
 
     public EmployerUser(String email, String recruiterName, String recruiterSurname, String companyName,

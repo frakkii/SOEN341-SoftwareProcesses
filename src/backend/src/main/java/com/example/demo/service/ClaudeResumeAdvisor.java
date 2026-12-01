@@ -14,6 +14,7 @@ import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.StopReason;
 import com.anthropic.models.messages.StructuredMessage;
 import com.anthropic.models.messages.StructuredMessageCreateParams;
+import com.anthropic.models.messages.StructuredTextBlock;
 import com.anthropic.models.messages.TextBlockParam;
 import com.example.demo.dto.ResumeOptimization;
 import com.example.demo.exception.ApplicationException;
@@ -133,7 +134,7 @@ public class ClaudeResumeAdvisor implements ResumeAdvisor {
         try {
             return response.content().stream()
                     .flatMap(block -> block.text().stream())
-                    .map(typed -> typed.text())
+                    .map(StructuredTextBlock::text)
                     .findFirst()
                     .orElseThrow(() -> unavailable("The AI didn't return an answer. Please try again."));
         } catch (AnthropicInvalidDataException e) {

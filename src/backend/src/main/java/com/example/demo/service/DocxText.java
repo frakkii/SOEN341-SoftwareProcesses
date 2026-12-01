@@ -29,6 +29,7 @@ public final class DocxText {
     private static final ErrorHandler QUIET_ERRORS = new ErrorHandler() {
         @Override
         public void warning(SAXParseException e) {
+            // Ignored on purpose: warnings never stop the resume from being read
         }
 
         @Override
