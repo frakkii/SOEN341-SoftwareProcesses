@@ -27,7 +27,7 @@ final class ResumeContentReader {
         }
 
         if (name.endsWith(".pdf")) {
-            if (!new String(data, 0, Math.min(5, data.length), StandardCharsets.US_ASCII).equals("%PDF-")) {
+            if (!"%PDF-".equals(new String(data, 0, Math.min(5, data.length), StandardCharsets.US_ASCII))) {
                 throw unreadable();
             }
             return ResumeContent.ofPdf(resume.getFileName(), data);
