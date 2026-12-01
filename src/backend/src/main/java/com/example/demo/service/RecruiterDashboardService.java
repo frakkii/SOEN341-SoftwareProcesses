@@ -68,7 +68,7 @@ public class RecruiterDashboardService {
                 .sorted(Comparator.comparing(JobPosting::getId, Comparator.nullsLast(Comparator.reverseOrder())))
                 .map(p -> {
                     List<Application> apps = byPosting.getOrDefault(p.getId(), List.of());
-                    return new PostingSummary(p.getId(), p.getTitle(), p.getLocation(), statusOf(p),
+                    return new PostingSummary(p.getId(), p.getTitle(), p.getLocation(), p.getStatus(),
                             p.getApplicationDeadline(), apps.size(), countNew(apps, newSince), countAwaiting(apps));
                 })
                 .toList();
@@ -78,7 +78,7 @@ public class RecruiterDashboardService {
         int archived = 0;
         int closingSoon = 0;
         for (JobPosting p : mine) {
-            String status = statusOf(p);
+            String status = p.getStatus();   // never null: a missing status reads as Open
             if (JobPosting.ARCHIVED.equals(status)) {
                 archived++;
             } else if (JobPosting.CLOSED.equals(status)) {
@@ -114,11 +114,6 @@ public class RecruiterDashboardService {
         Summary summary = new Summary(open, closed, archived, closingSoon, applications.size(),
                 countNew(applications, newSince), countAwaiting(applications));
         return new RecruiterDashboardResponse(summary, pipeline, postingSummaries, activity);
-    }
-
-    // Rows from before the status column existed have no status and count as open
-    private static String statusOf(JobPosting posting) {
-        return posting.getStatus() == null ? JobPosting.OPEN : posting.getStatus();
     }
 
     private static long countNew(List<Application> apps, Instant since) {
