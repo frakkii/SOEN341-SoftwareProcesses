@@ -1,11 +1,29 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- PMD rules for CareerConnect: PMD's own "quickstart" set (likely bugs, error-prone code,
-     unused code, best practices, naming). Rules turned off below are explained, so the
-     team can see why a check doesn't apply instead of silencing it in the code. -->
+     unused code, best practices, naming). Rules turned off or adjusted below give the finding ID
+     from documentation/static_analysis/README.md and the reason, so the team can see why a check
+     doesn't apply instead of silencing it in the code. -->
 <ruleset name="CareerConnect"
          xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
     <description>CareerConnect static analysis rules</description>
-    <rule ref="rulesets/java/quickstart.xml"/>
+
+    <rule ref="rulesets/java/quickstart.xml">
+        <!-- SA-07: guards are for expensive debug logging. The app only logs at warn and error
+             level, on rare failures, with SLF4J placeholders, so the message is only built when
+             it is actually logged. A guard around each would add noise, not speed. -->
+        <exclude name="GuardLogStatement"/>
+        <!-- SA-11: configured below instead -->
+        <exclude name="AssignmentInOperand"/>
+    </rule>
+
+    <!-- SA-11: still flags assignments hidden inside conditions, but allows the standard
+         stream-reading loop: for (int n; (n = in.read(buffer)) != -1; ) -->
+    <rule ref="category/java/errorprone.xml/AssignmentInOperand">
+        <properties>
+            <property name="allowFor" value="true"/>
+            <property name="allowWhile" value="true"/>
+        </properties>
+    </rule>
 </ruleset>

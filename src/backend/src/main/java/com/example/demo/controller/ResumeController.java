@@ -226,7 +226,8 @@ public class ResumeController {
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(data))) {
             ZipEntry entry;
             while ((entry = zip.getNextEntry()) != null) {
-                if (++entryCount > 100) {
+                entryCount++;
+                if (entryCount > 100) {
                     return false;
                 }
 
