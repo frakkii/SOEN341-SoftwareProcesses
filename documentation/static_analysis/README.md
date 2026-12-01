@@ -1,0 +1,68 @@
+# Static Analysis
+
+The Sprint 4 guidelines (section 5.3) ask for a static analysis tool in the CI pipeline, with the bugs, vulnerabilities, code smells and maintainability issues it finds documented and fixed, and with commits linked to the analysis reports. This folder holds those reports and the list of findings.
+
+## Tools
+
+| Part | Tool | Finds | Rules |
+|---|---|---|---|
+| Backend (Java) | [PMD](https://pmd.github.io/) 7 through `maven-pmd-plugin` | Code smells, error-prone code, unused code, best practices | PMD's `quickstart` set, [src/backend/config/pmd-ruleset.xml](../../src/backend/config/pmd-ruleset.xml) |
+| Backend (Java) | [SpotBugs](https://spotbugs.github.io/) with [FindSecBugs](https://find-sec-bugs.github.io/) | Bugs (null dereferences, redundant checks...) and security vulnerabilities (CSRF, injection, weak crypto...) | Effort max, medium threshold, [src/backend/config/spotbugs-exclude.xml](../../src/backend/config/spotbugs-exclude.xml) |
+| Frontend (JavaScript) | [ESLint](https://eslint.org/) 9 | Undefined and unused variables, `==` instead of `===`, `var`, and ESLint's recommended rules | [eslint.config.js](../../eslint.config.js) |
+
+Rules that don't fit the project are turned off in those files with the reason written next to them. Code is never silenced with inline comments.
+
+## In CI
+
+The **Static analysis** job in [.github/workflows/ci.yml](../../.github/workflows/ci.yml) runs on every push and pull request. It:
+- puts a table of findings per tool on the run's **Summary** page
+- uploads the full reports as the **static-analysis-reports** artifact
+- **fails if any finding is left**, so new code has to be clean before it merges
+
+## Running it locally
+
+```powershell
+cd src/backend
+mvn compile pmd:pmd spotbugs:spotbugs     # reports: target/pmd.xml, target/spotbugsXml.xml
+mvn compile pmd:check spotbugs:check      # same, but fails and prints each finding
+```
+
+```powershell
+npm ci          # once, from the repository root
+npm run lint
+```
+
+## Reports
+
+| Run | Commit | PMD | SpotBugs | ESLint | Total |
+|---|---|---:|---:|---:|---:|
+| [2026-12-01 baseline](reports/2026-12-01-baseline/) | `main` at `74e4a1c`, before any fixes | 33 | 34 | 2 | **69** |
+
+## Findings (2026-12-01 baseline)
+
+Each finding has an ID. The commit that fixes it names the ID and links this page.
+
+| ID | Tool, rule | Where | Count | Type | What it means | Resolution |
+|---|---|---|---:|---|---|---|
+| SA-01 | SpotBugs `SPRING_CSRF_PROTECTION_DISABLED` (CWE-352) | `SecurityConfig` | 1 | Vulnerability | CSRF protection is off, and login uses a session cookie, so another site could make a signed-in user's browser send requests | Open |
+| SA-02 | SpotBugs `NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE` (CWE-476) | `ResumeController.uploadResume` | 1 | Bug | `getOriginalFilename()` is called twice; the second call can return null and crash | Open |
+| SA-03 | SpotBugs `RCN_REDUNDANT_NULLCHECK_OF_NONNULL_VALUE` | `RecruiterDashboardService.statusOf` | 1 | Code smell | `JobPosting.getStatus()` already turns a missing status into Open, so the null check is dead code | Open |
+| SA-04 | SpotBugs `VA_FORMAT_STRING_USES_NEWLINE` | `DocxWriter` | 1 | Bad practice | A text block passed to `formatted()` contains line breaks (`\n`); SpotBugs suggests `%n`, the platform's line separator | Open |
+| SA-05 | SpotBugs `EI_EXPOSE_REP`, `EI_EXPOSE_REP2` (CWE-374) | Controllers, services, DTO records, `Resume` | 30 | Maintainability | Objects keep or return a mutable list, map, array or injected bean instead of a copy | Open |
+| SA-06 | PMD `ReturnEmptyCollectionRatherThanNull` (priority 1) | `DocxText`:118 | 1 | Error-prone | `documentXml()` returns `null` when the file has no `word/document.xml`, so every caller must remember to check | Open |
+| SA-07 | PMD `GuardLogStatement` | `ClaudeResumeAdvisor`:119 | 1 | Performance | A log call's arguments are built even when that log level is off | Open |
+| SA-08 | PMD `PreserveStackTrace` | `ClaudeResumeAdvisor`, `ApplicationService`, `ResumeContentReader` | 8 | Maintainability | A caught exception is replaced by another without keeping it as the cause, which loses the stack trace | Open |
+| SA-09 | PMD `LiteralsFirstInComparisons` | `AuthController`, `ResumeContentReader` | 5 | Error-prone | `value.equals("x")` throws if `value` is null; `"x".equals(value)` doesn't | Open |
+| SA-10 | PMD `UseLocaleWithCaseConversions` | `AuthController` | 2 | Error-prone | `toLowerCase()` without a locale changes letters differently on some systems (e.g. Turkish `I`) | Open |
+| SA-11 | PMD `AssignmentInOperand` | `DocxText`, `DocxWriter`, `ResumeController` | 4 | Code smell | `while ((n = in.read(buf)) != -1)` style loops | Open |
+| SA-12 | PMD `LambdaCanBeMethodReference` | `ClaudeResumeAdvisor`, `SecurityConfig` | 2 | Code smell | A lambda that only calls one method | Open |
+| SA-13 | PMD `UncommentedEmptyConstructor`, `UncommentedEmptyMethodBody` | 6 JPA entities, `DocxText` | 7 | Maintainability | Empty constructors and methods with no comment saying why | Open |
+| SA-14 | PMD `UseUtilityClass` | `DemoApplication` | 1 | Code smell | A class with only static methods | Open |
+| SA-15 | PMD `UnnecessaryImport` | `JobPostingController` | 2 | Code smell | Unused imports | Open |
+| SA-16 | ESLint `no-unused-vars` | `src/webapp/js/feed.js`:6 | 1 | Code smell | `store` is unpacked from `CC` but never used | Open |
+| SA-17 | ESLint `no-undef` | `src/webapp/js/notifications.js`:16 | 1 | Configuration | `CCNotifications` comes from `notificationLogic.js`, which ESLint doesn't know about | Open |
+
+## Limitations
+
+- Inline `<script>` blocks inside the `.html` pages are not checked by ESLint. Logic worth checking goes in `src/webapp/js/`
+- Tests are not analyzed by PMD or SpotBugs (only production code), but ESLint checks the frontend tests

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PMD rules for CareerConnect: PMD's own "quickstart" set (likely bugs, error-prone code,
+     unused code, best practices, naming). Rules turned off below are explained, so the
+     team can see why a check doesn't apply instead of silencing it in the code. -->
+<ruleset name="CareerConnect"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>CareerConnect static analysis rules</description>
+    <rule ref="rulesets/java/quickstart.xml"/>
+</ruleset>
