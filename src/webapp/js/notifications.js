@@ -5,6 +5,11 @@
   const list = document.getElementById('notifications');
   const empty = document.getElementById('notification-empty');
   const error = document.getElementById('notification-error');
+  const preferencesForm = document.getElementById('notification-preferences');
+  const preferenceOptions = document.getElementById('notification-preference-options');
+  const preferenceList = document.getElementById('notification-preference-list');
+  const preferenceMessage = document.getElementById('notification-preference-message');
+  const savePreferencesButton = document.getElementById('save-notification-preferences');
   const demoEmpty = new URLSearchParams(location.search).get('demoNotifications') === 'empty';
 
   function normalize(data) {
@@ -39,6 +44,38 @@
     list.innerHTML = notifications.map(render).join('');
   }
 
+  function showPreferences(data) {
+    const isRecruiter = notificationData.role === 'Recruiter';
+    const preferences = CCNotifications.preferencesForRole(data, isRecruiter);
+    preferenceList.innerHTML = preferences.map(preference => {
+      const type = CCNotifications.TYPES[preference.type];
+      return `<label class="notification-preference">
+        <input type="checkbox" name="notification-category" value="${esc(preference.type)}"${preference.enabled ? ' checked' : ''}>
+        <span>${esc(type.label)}</span>
+      </label>`;
+    }).join('');
+    preferenceOptions.disabled = false;
+    savePreferencesButton.disabled = false;
+  }
+
+  preferencesForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    const updates = Array.from(preferenceList.querySelectorAll('input[name="notification-category"]'))
+      .map(input => ({ type: input.value, enabled: input.checked }));
+    savePreferencesButton.disabled = true;
+    preferenceOptions.disabled = true;
+    preferenceMessage.textContent = 'Saving preferences...';
+    try {
+      const saved = await notificationData.savePreferences(updates);
+      showPreferences(saved);
+      preferenceMessage.textContent = 'Your notification preferences have been saved.';
+    } catch (err) {
+      preferenceOptions.disabled = false;
+      preferenceMessage.textContent = 'Could not save your preferences. Please try again.';
+      savePreferencesButton.disabled = false;
+    }
+  });
+
   list.addEventListener('click', async event => {
     const button = event.target.closest('[data-mark-read]');
     if (!button) return;
@@ -56,6 +93,16 @@
       error.classList.remove('hidden');
     }
   });
+
+  if (notificationData.demo) {
+    preferencesForm.classList.add('hidden');
+    preferenceMessage.textContent = 'Notification preferences are unavailable in demo mode.';
+  } else {
+    notificationData.getPreferences().then(showPreferences).catch(() => {
+      preferenceMessage.textContent = 'Could not load your notification preferences. Please try again later.';
+      preferenceMessage.setAttribute('role', 'alert');
+    });
+  }
 
   (demoEmpty ? Promise.resolve([]) : notificationData.get()).then(show).catch(() => {
     list.innerHTML = '';
