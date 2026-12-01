@@ -54,6 +54,59 @@
     }
   }
 
+  // ---- Recommended for you (AI job matching, GET /api/jobs/recommendations) ----
+  // What to show for each state is decided in js/jobRecommendations.js (unit tested)
+  const R = window.CCJobRecommendations;
+  const recs = $('#recs'), recsList = $('#recs-list');
+
+  function recCard(it) {
+    const [c1, c2] = colorFor(it.company);
+    const chips = [
+      `<span class="chip">${icon('pin')}${esc(it.location)}</span>`,
+      it.jobType && `<span class="chip">${icon('clock')}${esc(it.jobType)}</span>`
+    ].filter(Boolean).join('');
+    return `<article class="card post job rec" style="--c1:${c1};--c2:${c2}">
+      <div class="p-top"><div class="logo" aria-hidden="true">${esc(it.company[0])}</div>
+        <div class="who"><h3>${esc(it.title)}</h3><small>${esc(it.company)}${it.deadline ? ' · Apply by ' + esc(fmtDate(it.deadline)) : ''}</small></div></div>
+      <div class="chips">${chips}</div>
+      <p class="rec-reason"><b>Why it fits:</b> ${esc(it.reason)}</p>
+      ${it.skills.length ? `<div class="tags" aria-label="Keywords you share with this posting">${it.skills.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
+      <div class="actions"><a class="btn primary" href="${esc(it.href)}">View details</a></div>
+    </article>`;
+  }
+
+  function paintRecs(s) {
+    recsList.setAttribute('aria-busy', s.kind === 'loading');
+    $('#recs-count').textContent = s.kind === 'list' ? s.message : '';
+    $('#recs-badge').textContent = s.badge || '';
+    $('#recs-badge').classList.toggle('hidden', !s.badge);
+    $('#recs-notice').textContent = s.notice || '';
+    $('#recs-notice').classList.toggle('hidden', s.kind !== 'list');
+    if (s.kind === 'list') {
+      recsList.innerHTML = s.items.map(recCard).join('');
+      return;
+    }
+    const action = s.action ? ` <a href="${esc(s.action.href)}">${esc(s.action.label)}</a>` : '';
+    const retry = s.retry ? ' <button type="button" class="btn" id="recs-retry">Try again</button>' : '';
+    recsList.innerHTML = `<p class="card empty recs-${s.kind}">${s.kind === 'loading' ? '<span class="recs-spin" aria-hidden="true"></span>' : ''}${esc(s.message)}${action}${retry}</p>`;
+    const again = $('#recs-retry');
+    if (again) again.onclick = loadRecs;
+  }
+
+  async function loadRecs() {
+    paintRecs(R.loadingState());
+    try {
+      paintRecs(R.recommendationState(await api('/api/jobs/recommendations')));
+    } catch (err) {
+      paintRecs(R.errorState(err));
+    }
+  }
+
+  if (R && CC.role !== 'Recruiter') {
+    recs.classList.remove('hidden');
+    loadRecs();
+  }
+
   // Start from the URL so a refreshed or shared search shows the same results
   const start = new URLSearchParams(location.search);
   FIELDS.forEach(f => { form.elements[f].value = start.get(f) || ''; });

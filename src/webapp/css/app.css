@@ -304,6 +304,17 @@ input[type="file"]::file-selector-button{margin-right:16px;padding:10px 18px;bor
 .results-bar h2{font-size:1.2rem}
 .results{display:grid;gap:16px}
 .results .actions .btn{margin-left:auto}
+/* "Recommended for you" on jobs.html (AI job matching) */
+.recs{margin:6px 0 26px}
+.recs-list{display:grid;gap:16px}
+.recs-count{font-weight:600;font-size:.88rem}
+.recs .actions .btn{margin-left:auto}
+.rec-reason{margin-top:14px;color:var(--ink2);line-height:1.6;max-width:75ch}
+.ai-badge{display:inline-block;margin-bottom:12px;padding:4px 11px;border-radius:999px;background:#fef3c7;color:#92400e;font-size:.78rem;font-weight:800}
+.ai-notice{margin-top:12px;font-size:.85rem;color:var(--muted)}
+.recs .empty a,.recs .empty .btn{margin-left:6px}
+.recs-spin{display:inline-block;width:14px;height:14px;margin-right:10px;vertical-align:-2px;border:2px solid var(--line);border-top-color:var(--violet);border-radius:50%;animation:recs-spin .8s linear infinite}
+@keyframes recs-spin{to{transform:rotate(360deg)}}
 .job-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,360px);gap:28px;align-items:start}
 .job-grid h1{font-size:clamp(1.6rem,2.4vw,2.2rem)}
 .job-grid .sec-h{margin-top:22px}
