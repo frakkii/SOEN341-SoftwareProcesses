@@ -1,4 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- SpotBugs findings that are false positives for this project. Each entry says why. -->
+<!-- SpotBugs findings that don't apply to this project. Each entry gives the finding ID from
+     documentation/static_analysis/README.md and the reason. -->
 <FindBugsFilter>
+
+    <!-- SA-01: CSRF protection is off. The JSON API is called with fetch() from the app's own
+         pages, and the session cookie is SameSite=Lax and HttpOnly (application.properties,
+         checked by SessionCookieConfigTest), so browsers don't send it with requests other sites
+         start, and no GET endpoint changes data. Turning CSRF tokens on would need every page's
+         requests changed; see the README for the remaining risk. -->
+    <Match>
+        <Class name="com.example.demo.config.SecurityConfig"/>
+        <Bug pattern="SPRING_CSRF_PROTECTION_DISABLED"/>
+    </Match>
+
 </FindBugsFilter>
