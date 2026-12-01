@@ -29,7 +29,7 @@ On the recruiter side, CareerConnect lets employers create, edit, and close job 
 - Frontend: HTML/CSS/JavaScript (served by Spring Boot)
 - Backend: Spring Boot (Java 17)
 - Database: PostgreSQL hosted on Supabase (schema managed with Flyway)
-- AI Integration: AI line-by-line resume suggestions with the Claude API (Anthropic Java SDK, model `claude-opus-5-5`); runs in demo mode without an API key (see [AI resume suggestions](#ai-resume-suggestions))
+- AI Integration: AI line-by-line resume suggestions with the Claude API (Anthropic Java SDK, model `claude-opus-5-5`); runs in demo mode without an API key (see [AI resume suggestions](#ai-resume-suggestions)); AI job recommendations from the resume and profile (see [AI job matching](#ai-job-matching))
 - Testing tools: JUnit (Spring Boot Test) for the backend, Node's built-in test runner for frontend logic; both run in GitHub Actions CI
 - Hosting/Deployment: Currently run locally; deployment platform to be confirmed.
 
@@ -101,6 +101,9 @@ Job seekers can click **Suggest improvements** under **My Tools → My CVs & Cov
 | Windows Command Prompt | `set ANTHROPIC_API_KEY=your-key` |
 
 Without a key the app runs the feature in **demo mode**: it returns sample suggestions clearly labeled as not a real AI review, so the feature can be shown and tested without a key or any cost. The tests and CI always use demo mode. Never commit a key to the repository. Each click on **Suggest improvements** is a paid API call, so share a key only with teammates who need it. To use a different model, set `CAREERCONNECT_AI_MODEL`.
+
+### AI job matching
+Job seekers see **Recommended for you** at the top of **Postings** (`jobs.html`): up to 5 open postings that fit their current resume and profile skills, each with a short reason and the keywords it shares with their resume, from `GET /api/jobs/recommendations`. Only open postings they haven't applied to are considered. It uses the same `ANTHROPIC_API_KEY` as the resume suggestions; without a key it runs in **demo mode**, which ranks postings by keyword overlap and labels every result as a demo. A result is reused for 15 minutes while the resume, profile and postings stay the same, so reopening the page doesn't make another paid call. Validation, limitations and privacy notes are in [AI_FEATURE_VALIDATION.md](documentation/ai_features/AI_FEATURE_VALIDATION.md#2-ai-job-matching).
 
 ### Recruiter dashboard
 Recruiters land on **Home** (`recruiterhome.html`), which summarizes their hiring from `GET /api/recruiter/dashboard`: open, closed and closing-soon jobs, total applicants, applicants new this week and those still awaiting review, an applicant pipeline by stage, and a feed of the latest applications and status changes. **Your jobs** has Active and Archived tabs, and each job links to its applicants and to its edit dialog on **Jobs** (Manage postings). Only the recruiter's own postings are counted.
