@@ -2,7 +2,7 @@
 
 Results of running the acceptance tests in [ACCEPTANCE_TESTS.md](ACCEPTANCE_TESTS.md) by hand. Each result is also posted on its GitHub issue with the steps taken and what happened; passed tests are closed.
 
-**Summary:** 32 of 33 tests run, all 32 passed. AT-09 and AT-10 failed on the first run and passed after fixes (#181). AT-31 passed in demo mode (no API key), rerun on 2026-11-19 with steps rewritten for the line-by-line suggestions (#184). AT-26 (deadline reminders) can't be run by hand until job seekers can save jobs (#62); its two backend tests pass.
+**Summary:** 33 of 37 tests run, all 33 passed (AT-34 added in Sprint 4). AT-09 and AT-10 failed on the first run and passed after fixes (#181). AT-31 passed in demo mode (no API key), rerun on 2026-11-19 with steps rewritten for the line-by-line suggestions (#184). AT-26 (deadline reminders) can't be run by hand until job seekers can save jobs (#62); its two backend tests pass.
 
 ## Sprints 1 and 2 (run on 2026-11-16)
 
@@ -48,3 +48,10 @@ Build: `main` at `cba0205`, run locally on an in-memory H2 database with test ac
 | AT-31: Job seeker improves their resume with AI suggestions | #10 | Pass (demo mode) | #160 | Run 2026-11-19 on `main` at `5b0821a` without an API key, with the steps rewritten for #184: loading message, 3 suggestions with reasons and the AI notice, an empty figure blocks download and save, the improved resume has only the accepted rewrites, the report lists every suggestion, saving keeps the earlier version, .doc and a blank .docx show clear errors. Uploads were done through the API because the test browser can't pick files. A real Claude review is not yet tested |
 | AT-32: Job seeker searches, filters and sorts their application history | #33 | Pass | #164 | Run 2026-11-16 on PR #162 |
 | AT-33: Job seeker sees applications submitted over time | #33 | Pass | #165 | Run 2026-11-16 on PR #162. Earlier-month data covered by unit tests |
+
+## Sprint 4
+
+| Test | Story | Result | Issue | Notes |
+|---|---|---|---|---|
+| AT-34: Recruiter sees a dashboard of their postings, applicants and recent activity | #191 | Pass | _no issue yet_ | Run 2026-11-26 on branch `feature/recruiter-dashboard`, local H2, tester Maria-Francesca Staicu. Recruiter with 5 postings (3 open, 1 closed, 1 archived) and 6 applications (1 Under Review, 1 Interview, 1 Rejected): tiles showed 3 open, 6 applicants, 6 new this week, 3 awaiting review, 2 closing in 7 days, 1 closed. Active tab listed open then closed postings, Archived only the archived one. A second recruiter's posting and its applicant appeared nowhere, and the dashboard response held no applicant emails. Title opened that posting's applicants; Edit opened its edit dialog. A recruiter with no postings saw zeros and the three empty messages. Checked at 375px width |
+| AT-35 to AT-37 | #193, #190, #189 | Not run | _no issue yet_ | AT-35 can be run now (the monthly chart is from #162); AT-36 (sort postings) and AT-37 (cover letter) are not built yet |

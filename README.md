@@ -30,7 +30,7 @@ On the recruiter side, CareerConnect lets employers create, edit, and close job 
 - Backend: Spring Boot (Java 17)
 - Database: PostgreSQL hosted on Supabase (schema managed with Flyway)
 - AI Integration: AI line-by-line resume suggestions with the Claude API (Anthropic Java SDK, model `claude-opus-5-5`); runs in demo mode without an API key (see [AI resume suggestions](#ai-resume-suggestions))
-- Testing tools: JUnit (Spring Boot Test)
+- Testing tools: JUnit (Spring Boot Test) for the backend, Node's built-in test runner for frontend logic; both run in GitHub Actions CI
 - Hosting/Deployment: Currently run locally; deployment platform to be confirmed.
 
 ## Running the Web App
@@ -102,10 +102,26 @@ Job seekers can click **Suggest improvements** under **My Tools → My CVs & Cov
 
 Without a key the app runs the feature in **demo mode**: it returns sample suggestions clearly labeled as not a real AI review, so the feature can be shown and tested without a key or any cost. The tests and CI always use demo mode. Never commit a key to the repository. Each click on **Suggest improvements** is a paid API call, so share a key only with teammates who need it. To use a different model, set `CAREERCONNECT_AI_MODEL`.
 
+### Recruiter dashboard
+Recruiters land on **Home** (`recruiterhome.html`), which summarizes their hiring from `GET /api/recruiter/dashboard`: open, closed and closing-soon jobs, total applicants, applicants new this week and those still awaiting review, an applicant pipeline by stage, and a feed of the latest applications and status changes. **Your jobs** has Active and Archived tabs, and each job links to its applicants and to its edit dialog on **Jobs** (Manage postings). Only the recruiter's own postings are counted.
+
 ### Making changes
 - **Frontend** files (HTML/CSS/JS) are in `src/webapp/`. **Backend** code (Spring Boot) is in `src/backend/`. The one app serves both the pages and the API (`/api/...`).
 - Restart the app after any change, including frontend edits, since the pages are copied into the app when it starts.
 - Run the tests with `./mvnw test` from `src/backend` (`.\mvnw test` on Windows). They use a temporary in-memory database, so they don't need the password and never touch Supabase.
+- Run the frontend unit tests from the repository root with `node --test src/webapp/tests/` (needs Node 20+). Page logic that is worth testing goes in its own file in `src/webapp/js/` with no DOM code, like `recruiterDashboard.js`.
+
+### Repository layout
+| Folder | Contents |
+|---|---|
+| `src/backend/` | Spring Boot app: `controller/`, `service/`, `repository/`, `model/`, `dto/`, `config/`, `exception/` under `src/main/java`; Flyway migrations in `src/main/resources/db/migration`; JUnit tests in `src/test` |
+| `src/webapp/` | Pages (`*.html`), styles (`css/`), browser scripts (`js/`) and their Node unit tests (`tests/`) |
+| `.github/workflows/` | CI: backend build and tests, frontend unit tests |
+| `documentation/` | Sprint plans (`sprint_planning/`), acceptance tests and results (`acceptance_tests/`), AI feature validation (`ai_features/`), team process, contribution logs |
+| `minutes/` | Meeting minutes and the template |
+| `AI_logs/<name>/SprintN/` | Each member's AI usage logs and sprint PDF reports |
+| `submissions/` | Sprint summary reports |
+| root scripts | `run` and `stop` (`.sh` and `.cmd`) to start and stop the app |
 
 ### Troubleshooting
 | Problem | Fix |

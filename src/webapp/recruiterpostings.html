@@ -388,7 +388,13 @@ catch (error) {
     window.location.href = "index.html";
   });
 
-  loadPostings();
+  // Links from the recruiter home page: ?show=Archived picks the filter, ?edit=<id> opens that posting's edit dialog
+  const params = new URLSearchParams(location.search);
+  if ([...statusFilter.options].some(o => o.value === params.get("show"))) statusFilter.value = params.get("show");
+  loadPostings().then(() => {
+    const job = params.get("edit") && jobs.find(j => String(j.id) === params.get("edit"));
+    if (job) openEdit(job);
+  });
 </script>
 <script src="js/logout.js"></script>
 </body>
