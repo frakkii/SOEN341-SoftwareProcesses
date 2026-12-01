@@ -6,12 +6,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.LocalDate;
+import java.time.Instant;
+import java.sql.Timestamp;
 import java.util.UUID;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -30,6 +33,9 @@ class RecruiterControllerTests {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     // Registers a new account, logs in and returns the logged-in session
     private MockHttpSession loggedIn(String role) throws Exception {
@@ -85,11 +91,57 @@ class RecruiterControllerTests {
         return id.longValue();
     }
 
+    private Long applyTo(Integer postId, MockHttpSession jobSeeker) throws Exception {
+        mockMvc.perform(multipart("/api/resume")
+                        .file(new MockMultipartFile("resume", "cv.pdf", "application/pdf",
+                                ResumeControllerTests.contents("cv.pdf", "my resume")))
+                        .session(jobSeeker))
+                .andExpect(status().isCreated());
+        String body = mockMvc.perform(post("/api/applications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"postId\":" + postId + "}")
+                        .session(jobSeeker))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Number id = JsonPath.read(body, "$.application.id");
+        return id.longValue();
+    }
+
     private ResultActions setStatus(MockHttpSession session, Long applicationId, String status) throws Exception {
         return mockMvc.perform(patch("/api/recruiter/applications/" + applicationId + "/status")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"status\":\"" + status + "\"}")
                 .session(session));
+    }
+
+    @Test
+    void applicationDashboardShowsCompletedAndActiveStageDurationsForTheOwner() throws Exception {
+        MockHttpSession recruiter = loggedIn("Recruiter");
+        Integer postId = createPosting(recruiter);
+        MockHttpSession jobSeeker = loggedIn("Job Seeker");
+        Long applicationId = applyTo(postId, jobSeeker);
+
+        setStatus(recruiter, applicationId, "Under Review").andExpect(status().isOk());
+        setStatus(recruiter, applicationId, "Interview").andExpect(status().isOk());
+
+        Instant appliedStart = Instant.now().minusSeconds(172800);
+        Instant appliedEnd = appliedStart.plusSeconds(86400);
+        jdbc.update("UPDATE application_status_history SET entered_at = ?, exited_at = ? "
+                        + "WHERE application_id = ? AND status = 'APPLIED'",
+                Timestamp.from(appliedStart), Timestamp.from(appliedEnd), applicationId);
+
+        mockMvc.perform(get("/api/applications/{id}", applicationId).session(jobSeeker))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.historyAvailable").value(true))
+                .andExpect(jsonPath("$.stageDurations.length()").value(3))
+                .andExpect(jsonPath("$.stageDurations[0].stage").value("Applied"))
+                .andExpect(jsonPath("$.stageDurations[0].active").value(false))
+                .andExpect(jsonPath("$.stageDurations[0].elapsedSeconds").value(86400))
+                .andExpect(jsonPath("$.stageDurations[1].stage").value("Under Review"))
+                .andExpect(jsonPath("$.stageDurations[1].active").value(false))
+                .andExpect(jsonPath("$.stageDurations[2].stage").value("Interview"))
+                .andExpect(jsonPath("$.stageDurations[2].active").value(true))
+                .andExpect(jsonPath("$.stageDurations[2].elapsedSeconds").isNumber());
     }
 
     // ---- Postings ---------------------------------------------------------

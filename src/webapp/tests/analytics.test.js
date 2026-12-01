@@ -166,6 +166,30 @@ test('monthlyCounts skips invalid dates and handles empty input', () => {
   assert.ok(empty.every(x => x.count === 0));
 });
 
+// ---------- Stage history ----------
+
+test('stageHistory does not guess when history is missing', () => {
+  assert.equal(A.stageHistory(app(1, 'Interview', '2026-03-15T12:00:00Z')), null);
+  assert.equal(A.stageHistory({
+    historyAvailable: false,
+    stageDurations: [{ stage: 'Applied', elapsedSeconds: 86400, active: false }]
+  }), null);
+});
+
+test('stageHistory displays completed and active stage durations', () => {
+  assert.deepEqual(A.stageHistory({
+    historyAvailable: true,
+    stageDurations: [
+      { stage: 'Applied', elapsedSeconds: 90061, active: false },
+      { stage: 'Interview', elapsedSeconds: 3660, active: true }
+    ]
+  }), [
+    { stage: 'Applied', duration: '1d 1h', active: false },
+    { stage: 'Interview', duration: '1h 1m', active: true }
+  ]);
+  assert.equal(A.formatStageDuration(0), '0m');
+});
+
 // ---------- Filtering ----------
 
 test('filterApplications by status', () => {

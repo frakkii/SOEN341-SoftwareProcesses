@@ -5,16 +5,20 @@ import com.example.demo.dto.PostingUpdateRequest;
 import com.example.demo.exception.ApplicationException;
 import com.example.demo.model.Application;
 import com.example.demo.model.ApplicationStatus;
+import com.example.demo.model.ApplicationStatusHistory;
 import com.example.demo.model.JobPosting;
 import com.example.demo.model.PersonUser;
 import com.example.demo.model.Resume;
 import com.example.demo.repository.ApplicationRepository;
+import com.example.demo.repository.ApplicationStatusHistoryRepository;
 import com.example.demo.repository.JobPostingRepository;
 import com.example.demo.repository.PersonUserRepository;
 import com.example.demo.repository.ResumeRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
@@ -31,15 +35,18 @@ public class RecruiterService {
 
     private final JobPostingRepository postings;
     private final ApplicationRepository applications;
+    private final ApplicationStatusHistoryRepository statusHistory;
     private final PersonUserRepository personUsers;
     private final ResumeRepository resumes;
     private final NotificationService notifications;
 
     public RecruiterService(JobPostingRepository postings, ApplicationRepository applications,
+                            ApplicationStatusHistoryRepository statusHistory,
                             PersonUserRepository personUsers, ResumeRepository resumes,
                             NotificationService notifications) {
         this.postings = postings;
         this.applications = applications;
+        this.statusHistory = statusHistory;
         this.personUsers = personUsers;
         this.resumes = resumes;
         this.notifications = notifications;
@@ -58,6 +65,7 @@ public class RecruiterService {
                 .toList();
     }
 
+    @Transactional
     public ApplicantResponse updateStatus(Integer employerId, Long applicationId, String newStatus) {
         ApplicationStatus next = ApplicationStatus.parse(newStatus).orElseThrow(() -> new ApplicationException(
                 "Status must be one of: Applied, Under Review, Interview, Offered, Rejected."));
@@ -75,6 +83,13 @@ public class RecruiterService {
 
         application.updateStatus(next);
         Application saved = applications.save(application);
+        Instant changedAt = saved.getUpdatedAt();
+        statusHistory.findFirstByApplicationIdAndExitedAtIsNullOrderByEnteredAtDescIdDesc(saved.getId())
+                .ifPresent(currentStage -> {
+                    currentStage.closeAt(changedAt);
+                    statusHistory.save(currentStage);
+                });
+        statusHistory.save(new ApplicationStatusHistory(saved.getId(), next, changedAt));
         PersonUser person = personUsers.findById(saved.getPersonId()).orElseThrow();
         JobPosting posting = postings.findById(saved.getPostId()).orElseThrow();
         boolean interview = next == ApplicationStatus.INTERVIEW;

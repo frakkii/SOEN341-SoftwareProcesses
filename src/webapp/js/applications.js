@@ -29,6 +29,16 @@
     return d ? d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'date unknown';
   };
 
+  function renderStageDurations(app) {
+    const stages = A.stageHistory(app);
+    if (!stages) return '<p class="history-unavailable">History unavailable</p>';
+    return `<section class="stage-duration" aria-label="Time in each hiring stage">
+      <h4>Time in each stage</h4>
+      <ul>${stages.map(stage => `<li><span>${esc(stage.stage)}</span>
+        <span>${esc(stage.duration)}${stage.active ? ' elapsed so far' : ' spent'}</span></li>`).join('')}</ul>
+    </section>`;
+  }
+
   function card(app) {
     const title = A.titleOf(app);
     const company = app.companyName || '';
@@ -45,6 +55,7 @@
             <span class="status ${A.statusInfo(status).cls}">${esc(shownStatus)}</span>
         </div>
         ${steps(status)}
+        ${renderStageDurations(app)}
     </article>`;
   }
 

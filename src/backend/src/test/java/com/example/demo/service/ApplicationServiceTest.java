@@ -3,6 +3,7 @@ package com.example.demo.service;
 import com.example.demo.exception.ApplicationException;
 import com.example.demo.model.Application;
 import com.example.demo.repository.ApplicationRepository;
+import com.example.demo.repository.ApplicationStatusHistoryRepository;
 import com.example.demo.repository.EmployerUserRepository;
 import com.example.demo.repository.JobPostingRepository;
 import com.example.demo.repository.ResumeRepository;
@@ -33,7 +34,8 @@ class ApplicationServiceTest {
     private final ApplicationRepository applications = mock(ApplicationRepository.class);
     private final ResumeRepository resumes = mock(ResumeRepository.class);
     private final NotificationService notifications = mock(NotificationService.class);
-    private final ApplicationService service = new ApplicationService(applications, resumes,
+    private final ApplicationService service = new ApplicationService(applications,
+            mock(ApplicationStatusHistoryRepository.class), resumes,
             mock(JobPostingRepository.class), mock(EmployerUserRepository.class), notifications);
 
     // The service's log goes here instead of the console, so the expected error doesn't print a
