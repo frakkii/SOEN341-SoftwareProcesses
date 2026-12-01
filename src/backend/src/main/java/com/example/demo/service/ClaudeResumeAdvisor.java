@@ -111,16 +111,16 @@ public class ClaudeResumeAdvisor implements ResumeAdvisor {
             response = client.messages().create(params);
         } catch (UnauthorizedException e) {
             log.error("Claude API rejected the API key", e);
-            throw unavailable("AI resume help isn't set up correctly right now. Please tell the CareerConnect team.");
+            throw unavailable("AI resume help isn't set up correctly right now. Please tell the CareerConnect team.", e);
         } catch (RateLimitException e) {
             log.warn("Claude API rate limit reached", e);
-            throw unavailable("AI resume help is busy right now. Please try again in a minute.");
+            throw unavailable("AI resume help is busy right now. Please try again in a minute.", e);
         } catch (AnthropicServiceException e) {
             log.error("Claude API returned an error ({})", e.statusCode(), e);
-            throw unavailable("The AI couldn't review your resume right now. Please try again later.");
+            throw unavailable("The AI couldn't review your resume right now. Please try again later.", e);
         } catch (AnthropicIoException e) {
             log.error("Could not reach the Claude API", e);
-            throw unavailable("The AI couldn't be reached right now. Please try again later.");
+            throw unavailable("The AI couldn't be reached right now. Please try again later.", e);
         }
 
         if (response.stopReason().filter(StopReason.REFUSAL::equals).isPresent()) {
@@ -138,11 +138,15 @@ public class ClaudeResumeAdvisor implements ResumeAdvisor {
                     .orElseThrow(() -> unavailable("The AI didn't return an answer. Please try again."));
         } catch (AnthropicInvalidDataException e) {
             log.error("Claude API reply did not match the expected format", e);
-            throw unavailable("The AI's answer came back in an unexpected format. Please try again.");
+            throw unavailable("The AI's answer came back in an unexpected format. Please try again.", e);
         }
     }
 
     private static ApplicationException unavailable(String message) {
         return new ApplicationException(HttpStatus.SERVICE_UNAVAILABLE, message);
+    }
+
+    private static ApplicationException unavailable(String message, Throwable cause) {
+        return new ApplicationException(HttpStatus.SERVICE_UNAVAILABLE, message, cause);
     }
 }

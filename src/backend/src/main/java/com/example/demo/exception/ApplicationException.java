@@ -17,6 +17,13 @@ public class ApplicationException extends RuntimeException {
         this.status = status;
     }
 
+    // Keeps the exception that caused this one, for the server logs. Only the message
+    // is sent to the browser (ApplicationExceptionHandler).
+    public ApplicationException(HttpStatus status, String message, Throwable cause) {
+        super(message, cause);
+        this.status = status;
+    }
+
     public HttpStatus getStatus() {
         return status;
     }
