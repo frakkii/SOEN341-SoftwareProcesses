@@ -95,9 +95,9 @@ public class ResumeController {
             return badRequest("Uploaded file is empty.");
         }
 
-        String fileName = file.getOriginalFilename() == null
-                ? ""
-                : file.getOriginalFilename().trim();
+        // Read once: a second call isn't guaranteed to return the same (non-null) value
+        String originalName = file.getOriginalFilename();
+        String fileName = originalName == null ? "" : originalName.trim();
 
         if (fileName.isBlank()
                 || fileName.length() > 255
