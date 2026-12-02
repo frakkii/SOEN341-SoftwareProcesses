@@ -1,6 +1,8 @@
 package com.example.demo.controller;
 
 import org.junit.jupiter.api.Test;
+import com.example.demo.repository.PersonUserRepository;
+import com.example.demo.repository.EmployerUserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -32,6 +34,11 @@ class AuthControllerTests {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private PersonUserRepository personUsers;
+    @Autowired
+    private EmployerUserRepository employerUsers;
 
     // The user store is shared across tests, so each test uses its own email
     private static String uniqueEmail() {
@@ -344,5 +351,31 @@ class AuthControllerTests {
         } finally {
             pool.shutdownNow();
         }
+    }
+    @Test
+    void newAccountsStoreSaltedPasswordHashes() throws Exception {
+        String seeker = uniqueEmail(), recruiter = uniqueEmail();
+        register("Jane", seeker, "secret123", "Job Seeker").andExpect(status().isOk());
+        register("Jane", recruiter, "secret123", "Recruiter").andExpect(status().isOk());
+        String first = personUsers.findByEmailIgnoreCase(seeker).orElseThrow().getPassword();
+        String second = employerUsers.findByEmailIgnoreCase(recruiter).orElseThrow().getPassword();
+        assertThat(first).startsWith("{pbkdf2}").isNotEqualTo("secret123");
+        assertThat(second).startsWith("{pbkdf2}").isNotEqualTo(first);
+        login(seeker, "secret123").andExpect(status().isOk());
+        login(recruiter, "secret123").andExpect(status().isOk());
+    }
+
+    @Test
+    void legacyPasswordIsUpgradedOnlyAfterSuccessfulLogin() throws Exception {
+        String email = uniqueEmail();
+        register("Jane", email, "secret123", "Job Seeker").andExpect(status().isOk());
+        var user = personUsers.findByEmailIgnoreCase(email).orElseThrow();
+        user.setPassword("legacy-password");
+        personUsers.saveAndFlush(user);
+        login(email, "wrong").andExpect(status().isUnauthorized());
+        assertThat(personUsers.findByEmailIgnoreCase(email).orElseThrow().getPassword()).isEqualTo("legacy-password");
+        login(email, "legacy-password").andExpect(status().isOk());
+        assertThat(personUsers.findByEmailIgnoreCase(email).orElseThrow().getPassword()).startsWith("{pbkdf2}");
+        login(email, "legacy-password").andExpect(status().isOk());
     }
 }
