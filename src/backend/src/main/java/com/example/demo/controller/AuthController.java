@@ -10,6 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -31,6 +32,9 @@ public class AuthController {
 
     private static final Pattern EMAIL_PATTERN = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
     private static final Pattern PHONE_PATTERN = Pattern.compile("^\\+?[0-9 ().-]{7,20}$");
+
+    private static final String HASH_PREFIX = "{pbkdf2}";
+    private final Pbkdf2PasswordEncoder passwordEncoder = Pbkdf2PasswordEncoder.defaultsForSpringSecurity_v5_8();
 
     private final PersonUserRepository personUsers;
     private final EmployerUserRepository employerUsers;
@@ -102,8 +106,8 @@ public class AuthController {
             return userAlreadyExists();
         }
 
-        // Passwords are stored as plain text to keep this school project simple
-        String password = request.password();
+        // Store a salted password hash, not the original password.
+        String password = hashPassword(request.password());
 
         // The unique constraint on email also covers concurrent registrations
         try {
@@ -159,8 +163,12 @@ public class AuthController {
         Optional<PersonUser> person = personUsers.findByEmailIgnoreCase(email);
         if (person.isPresent()) {
             PersonUser user = person.get();
-            if (!user.getPassword().equals(request.password())) {
+            if (!passwordMatches(request.password(), user.getPassword())) {
                 return invalidCredentials();
+            }
+            if (!user.getPassword().startsWith(HASH_PREFIX)) {
+                user.setPassword(hashPassword(request.password()));
+                personUsers.save(user);
             }
             return loginSuccess(httpRequest, user.getId(), user.getName(), user.getSurname(), user.getEmail(), JOB_SEEKER);
         }
@@ -168,8 +176,12 @@ public class AuthController {
         Optional<EmployerUser> employer = employerUsers.findByEmailIgnoreCase(email);
         if (employer.isPresent()) {
             EmployerUser user = employer.get();
-            if (!user.getPassword().equals(request.password())) {
+            if (!passwordMatches(request.password(), user.getPassword())) {
                 return invalidCredentials();
+            }
+            if (!user.getPassword().startsWith(HASH_PREFIX)) {
+                user.setPassword(hashPassword(request.password()));
+                employerUsers.save(user);
             }
             return loginSuccess(httpRequest, user.getId(), user.getRecruiterName(), user.getRecruiterSurname(), user.getEmail(), RECRUITER);
         }
@@ -231,6 +243,22 @@ public class AuthController {
                         "role", role
                 )
         );
+    }
+
+    private String hashPassword(String password) {
+        return HASH_PREFIX + passwordEncoder.encode(password);
+    }
+
+    private boolean passwordMatches(String raw, String stored) {
+        if (stored.startsWith(HASH_PREFIX)) {
+            try {
+                return passwordEncoder.matches(raw, stored.substring(HASH_PREFIX.length()));
+            } catch (IllegalArgumentException e) {
+                return false;
+            }
+        }
+        // Older accounts are upgraded after a successful login.
+        return stored.equals(raw);
     }
 
     private static ResponseEntity<?> badRequest(String message) {

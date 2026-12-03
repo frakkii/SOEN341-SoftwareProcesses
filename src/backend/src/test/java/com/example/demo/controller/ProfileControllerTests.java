@@ -120,4 +120,44 @@ class ProfileControllerTests {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("Only job seekers have a profile."));
     }
+    @Test
+    void recruiterCanEditOwnProfileAndChangesPersist() throws Exception {
+        MockHttpSession recruiter = loggedIn("Recruiter");
+        MockHttpSession other = loggedIn("Recruiter");
+        mockMvc.perform(get("/api/recruiter/profile").session(recruiter))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.companyName").value("Acme Corp"))
+                .andExpect(jsonPath("$.password").doesNotExist());
+
+        mockMvc.perform(put("/api/recruiter/profile").session(recruiter)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"Jane","surname":"Smith","companyName":"New Company",
+                                 "city":"Laval","provinceState":"Quebec","country":"Canada"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.companyName").value("New Company"));
+        mockMvc.perform(get("/api/recruiter/profile").session(recruiter))
+                .andExpect(jsonPath("$.city").value("Laval"));
+        mockMvc.perform(get("/api/auth/me").session(recruiter))
+                .andExpect(jsonPath("$.surname").value("Smith"));
+        mockMvc.perform(get("/api/recruiter/profile").session(other))
+                .andExpect(jsonPath("$.companyName").value("Acme Corp"));
+    }
+
+    @Test
+    void recruiterProfileRejectsInvalidInputAndOtherRoles() throws Exception {
+        MockHttpSession recruiter = loggedIn("Recruiter");
+        mockMvc.perform(put("/api/recruiter/profile").session(recruiter)
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/recruiter/profile").session(new MockHttpSession()))
+                .andExpect(status().isUnauthorized());
+        MockHttpSession seeker = loggedIn("Job Seeker");
+        mockMvc.perform(get("/api/recruiter/profile").session(seeker))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(put("/api/recruiter/profile").session(seeker)
+                        .contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isForbidden());
+    }
 }
