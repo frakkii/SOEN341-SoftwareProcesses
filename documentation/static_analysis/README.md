@@ -38,6 +38,8 @@ npm run lint
 |---|---|---:|---:|---:|---:|
 | [2026-12-01 baseline](reports/2026-12-01-baseline/) | `main` at `74e4a1c`, before any fixes | 33 | 34 | 2 | **69** |
 | [2026-12-01 after fixes](reports/2026-12-01-after-fixes/) | branch `quality/static-analysis` at `b07686c`, after SA-01 to SA-17 | 0 | 0 | 0 | **0** |
+| [2026-12-03 after merging main](reports/2026-12-03-after-main-merge/) | branch at `daa2ab9`, after `main` brought in AI job matching (#211) | 1 | 1 | 0 | **2** |
+| [2026-12-03 after fixes](reports/2026-12-03-after-fixes/) | branch at `693e7ae`, after SA-18 and SA-19 | 0 | 0 | 0 | **0** |
 
 From the next run on, CI keeps the count at zero: the **Static analysis** job fails on any new finding, and its reports are in each run's artifact.
 
@@ -66,6 +68,15 @@ Each finding has an ID. The commit that resolves it names the ID and links the b
 | SA-15 | PMD `UnnecessaryImport` | `JobPostingController` | 2 | Code smell | Unused imports | **Fixed** ([b9ec456](https://github.com/frakkii/SOEN341-SoftwareProcesses/commit/b9ec456)) |
 | SA-16 | ESLint `no-unused-vars` | `src/webapp/js/feed.js`:6 | 1 | Code smell | `store` is unpacked from `CC` but never used | **Fixed** ([b9ec456](https://github.com/frakkii/SOEN341-SoftwareProcesses/commit/b9ec456)) |
 | SA-17 | ESLint `no-undef` | `src/webapp/js/notifications.js`:16 | 1 | Configuration | `CCNotifications` comes from `notificationLogic.js`, which ESLint doesn't know about | **Fixed** ([d40a379](https://github.com/frakkii/SOEN341-SoftwareProcesses/commit/d40a379)): `CCNotifications` declared as a shared global in `eslint.config.js` |
+
+## Findings after merging main (2026-12-03)
+
+Merging `main` brought in AI job matching (PR #211), which moved the Claude call from `ClaudeResumeAdvisor` into a shared `ClaudeCalls` class. The merge left this branch's SA-08 helper behind in `ClaudeResumeAdvisor` without its imports, so the backend didn't compile. [daa2ab9](https://github.com/frakkii/SOEN341-SoftwareProcesses/commit/daa2ab9) moves the SA-08 (exception kept as the cause) and SA-12 (method reference) fixes into `ClaudeCalls`. The analysis then found 2 new findings in the job matching code:
+
+| ID | Tool, rule | Where | Count | Type | What it means | Resolution |
+|---|---|---|---:|---|---|---|
+| SA-18 | PMD `SimplifyBooleanReturns` | `JobKeywords.contains` | 1 | Code smell | An `if` that returns `false` followed by `return condition` can be one expression | **Fixed** ([a6d09a1](https://github.com/frakkii/SOEN341-SoftwareProcesses/commit/a6d09a1)): `return !k.isEmpty() && ...`; `DemoJobMatcherTest` still passes |
+| SA-19 | SpotBugs (FindSecBugs) `POTENTIAL_XML_INJECTION` (CWE-91) | `ClaudeJobMatcher.postingsText` | 1 | Vulnerability | Posting text from recruiters is added inside `<posting>` tags without XML escaping | **Mitigated** ([693e7ae](https://github.com/frakkii/SOEN341-SoftwareProcesses/commit/693e7ae)): no XML parser reads this text, it is a prompt for Claude. `ClaudeCalls.dataText` already swaps `<` and `>` for look-alike characters, so a posting can't close its tag or pose as another posting or an instruction; `ClaudeJobMatcherTest.postingsCantCloseTheirTagsEarly` fails if that is removed. Excluded for that one method with this reason |
 
 ## Remaining risk (SA-01, CSRF)
 
