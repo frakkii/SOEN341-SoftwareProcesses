@@ -753,11 +753,11 @@ Regenerate this file with `.\create-acceptance-test-issues.ps1 -Markdown`.
 
 **Result:** _Not yet run (Pass / Fail, date, tester)_
 
-## AI job matching recommendations (Sprint 4)
+## #215 AI job matching recommendations (Sprint 4)
 
 ### AT-38: Job seeker gets AI job recommendations with a reason for each
 
-- **User story:** _no issue yet_ (AI job matching recommendations)
+- **User story:** #215 (AI job matching recommendations)
 - **Related tasks:** none yet
 - **Sprint:** 4
 

@@ -5,7 +5,7 @@ The Sprint 4 guidelines (section 5.4) ask us to document, for each AI feature, i
 | Feature | Story | Status |
 |---|---|---|
 | [1. AI resume suggestions](#1-ai-resume-suggestions) | #10 | Built in Sprint 3 (#183, #184, #200, #203). Validated in demo mode; a run with a real API key is still to do |
-| [2. AI job matching](#2-ai-job-matching) | _new_ (no issue yet) | Built in Sprint 4 (branch `feature/ai-job-matching`). Validated in demo mode; a run with a real API key is still to do |
+| [2. AI job matching](#2-ai-job-matching) | #215 | Built in Sprint 4 (#211). Validated in demo mode; a run with a real API key is still to do |
 
 ## 1. AI resume suggestions
 
