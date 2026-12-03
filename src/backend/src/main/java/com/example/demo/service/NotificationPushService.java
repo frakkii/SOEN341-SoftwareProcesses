@@ -18,8 +18,12 @@ public class NotificationPushService {
     private final ConcurrentMap<Recipient, Set<SseEmitter>> subscribers = new ConcurrentHashMap<>();
 
     public SseEmitter subscribe(String role, Integer userId) {
+        return subscribe(role, userId, new SseEmitter(0L));
+    }
+
+    // Package-private so tests can register an emitter whose connection has already dropped
+    SseEmitter subscribe(String role, Integer userId, SseEmitter emitter) {
         Recipient recipient = new Recipient(role, userId);
-        SseEmitter emitter = new SseEmitter(0L);
         subscribers.computeIfAbsent(recipient, ignored -> ConcurrentHashMap.newKeySet()).add(emitter);
 
         Runnable removeSubscriber = () -> remove(recipient, emitter);
@@ -38,11 +42,22 @@ public class NotificationPushService {
         for (SseEmitter emitter : activeSubscribers) {
             try {
                 emitter.send(SseEmitter.event().name("notification").data(notification));
-            } catch (IOException exception) {
+            } catch (IOException | IllegalStateException exception) {
+                // The browser tab closed (or the stream already failed). Live delivery is best effort:
+                // the notification is already saved, so never let a dead stream fail the caller's request.
                 remove(new Recipient(role, userId), emitter);
-                emitter.completeWithError(exception);
-                logger.warn("Could not deliver a live notification; the subscriber was disconnected.", exception);
+                closeQuietly(emitter, exception);
+                logger.warn("Could not deliver a live notification; the subscriber was disconnected: {}", exception.getMessage());
             }
+        }
+    }
+
+    private static void closeQuietly(SseEmitter emitter, Exception cause) {
+        try {
+            emitter.completeWithError(cause);
+        } catch (IllegalStateException alreadyClosed) {
+            // Tomcat refuses to touch an async request after its error handling has run; nothing left to close
+            logger.debug("Live notification stream was already closed.", alreadyClosed);
         }
     }
 
