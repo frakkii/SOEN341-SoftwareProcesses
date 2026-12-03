@@ -2,7 +2,7 @@
   if (!window.CC) return;
 
   const { api, esc, icon, jobView, fmtDate, colorFor, toast } = CC;
-  const loading = document.queryElementById('loading');
+  const loading = document.getElementById('loading');
   const empty = document.getElementById('empty');
   const error = document.getElementById('error');
   const results = document.getElementById('results');
