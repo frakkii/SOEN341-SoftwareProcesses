@@ -16,13 +16,13 @@ Responsibilities are to be agreed at the Sprint 4 planning meeting. The table li
 
 | Name | GitHub | Sprint 4 responsibilities |
 |---|---|---|
-| Maria-Francesca Staicu | frakkii | Recruiter dashboard (feature 4, story #191, PR #209); AI job matching (feature 6, PR #211); static analysis in CI (PR #212, open); Sprint 4 plan, AI feature validation document, contribution log |
+| Maria-Francesca Staicu | frakkii | Recruiter dashboard (feature 4, story #191, PR #209); AI job matching (feature 6, PR #211); static analysis in CI (PR #212, merged 2026-12-03); Sprint 4 plan, AI feature validation document, contribution log |
 | Audrey Prevost | MothMother | _to be agreed_ (branch `audrey_sprint4` exists, no commits of its own yet) |
 | Donald Champ | dchamp214 | _to be agreed_ |
 | Shanza Riasat | Shanza687 | Real-time job seeker notifications: PR #205 (merged 2026-12-01) |
 | Mario Habib | MarioHabib33 | _to be agreed_ |
 | Hirushi Rathnayaka | hirurathnayaka77 | Notification category preferences (#206) and application stage durations (#207): PR #208 (open) |
-| Dani Tannir | datannir-bit | Authentication, profile and resume improvements (feature 1): PR #213 (open) |
+| Dani Tannir | datannir-bit | Authentication, profile and resume improvements (feature 1): PR #213 (merged 2026-12-03) |
 
 ## Features
 
@@ -30,12 +30,12 @@ Status as of 2026-12-03, from the code on `main`, open pull requests and branche
 
 | # | Feature (Sprint 4 guidelines) | Status | What is left |
 |---|---|---|---|
-| 1 | User authentication and profile management | Done (Sprints 1 and 2): register, log in and out, profile editing, resume upload, replace and versions | Under review: PR #213 (password hashing, recruiter profile editing, viewing and restoring older resume versions, with tests). Before it merges, check in the browser that existing accounts can still log in after the hashing change. PR #151 (choose the account type when registering) was closed on 2026-12-01 |
+| 1 | User authentication and profile management | **Done.** Register, log in and out, profile editing, resume upload, replace and versions (Sprints 1 and 2). **Sprint 4 (PR #213, merged 2026-12-03):** salted password hashing (older plain-text passwords are upgraded at the next login), recruiter profile editing, and viewing and restoring older resume versions, with tests | #213 was merged without a review: get one after the fact. Check in the browser that an account created before #213 can still log in. PR #151 (choose the account type when registering) was closed on 2026-12-01 |
 | 2 | Job search and listings | Done (Sprint 2): search and filter by keyword, location, industry and job type; job details page | Sort by newest or deadline (#190, AT-36) not built |
 | 3 | Job application submission and tracking | Done (Sprints 2 and 3): apply with confirmation, full status lifecycle, history with search, filter and sort | Withdraw an application (#34, tasks #52 to #55) and cover letters (#189, AT-37) not built |
 | 4 | Recruiter dashboard and job posting management | **Done (2026-12-01).** Create, edit, close, archive and restore postings; applicants per posting with status, date and search filters; status updates (Sprint 3). **Recruiter dashboard (#191) added in Sprint 4**, see below | Nothing. Dashboard merged in PR #209 (2026-12-01); stories #8, #9 and #191 closed. #209 was merged without a review: ask a teammate to review it after the fact |
 | 5 | Notifications and analytics | Done (Sprint 3): notifications page, unread badge, status, interview and new-applicant notifications, deadline reminder job; job seeker analytics dashboard | Real-time new-posting notifications merged (PR #205, 2026-12-01). Under review: notification category preferences plus application stage durations (PR #208, stories #206 and #207, see below). Deadline reminders only go to saved jobs, and saving jobs (#7, #62) isn't built, so AT-26 is still blocked |
-| 6 | AI-enhanced features (at least two) | **Done (2026-12-01), two of two.** AI resume suggestions (Sprint 3, #10) and **AI job matching (Sprint 4, story #215, PR #211)**, see below. Both validated in demo mode in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md) | Run AT-38 by hand. Run both features once with a real API key. #211 was merged without a review: ask a teammate to review it after the fact |
+| 6 | AI-enhanced features (at least two) | **Done (2026-12-01), two of two.** AI resume suggestions (Sprint 3, #10) and **AI job matching (Sprint 4, story #215, PR #211)**, see below. Both validated in demo mode in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md) | AT-38 passed in demo mode (2026-12-03). Run both features once with a real API key, including AT-38 step 7. #211 was merged without a review: ask a teammate to review it after the fact |
 
 ### 4. Recruiter dashboard (story #191)
 
@@ -72,7 +72,7 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 
 | Task | Assignee | Issue | Status |
 |---|---|---|---|
-| User story and acceptance test (AT-38) | frakkii | #215 | Story #215 and AT-38 issue #216 created 2026-12-03; AT-38 written in [ACCEPTANCE_TESTS.md](../acceptance_tests/ACCEPTANCE_TESTS.md), not run by hand yet |
+| User story and acceptance test (AT-38) | frakkii | #215 | Story #215 and AT-38 issue #216 created 2026-12-03; AT-38 written in [ACCEPTANCE_TESTS.md](../acceptance_tests/ACCEPTANCE_TESTS.md); passed in demo mode 2026-12-03 (step 7 needs a real API key) |
 | Backend: `GET /api/jobs/recommendations` (job seekers only). Candidates are open postings with a deadline today or later that the seeker hasn't applied to, at most 25 sent to Claude (keyword pre-selection when there are more). Reuses `AiConfig`, `ResumeContentReader` and the Claude call and error handling now shared in `ClaudeCalls`; structured output (`JobMatches`) with a reason and shared keywords per match; made-up ids and keywords not in the posting are dropped; result reused for 15 minutes while nothing changes. Demo mode without an API key ranks by keyword overlap and labels every reason as a demo | frakkii | #215 | Done: PR #211 (merged 2026-12-01) |
 | Frontend: "Recommended for you" on the Postings page (`jobs.html`), with each job's reason, shared keywords, the AI notice and a demo label; loading, no resume, no postings, no matches and error states with retry. Display logic in `js/jobRecommendations.js` | frakkii | #215 | Done: PR #211 (merged 2026-12-01) |
 | Tests: 33 backend (`JobRecommendationControllerTests`, `JobRecommendationServiceTest`, `DemoJobMatcherTest`, `ClaudeJobMatcherTest`, `AiConfigTest`), 12 frontend (`jobRecommendations.test.js`): open, not applied, no resume, no postings, made-up ids, demo mode, 401 and 403. All 186 backend and 74 frontend tests pass | frakkii | #215 | Done: PR #211 (merged 2026-12-01) |
@@ -82,8 +82,8 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 
 | Requirement (guidelines section) | Status | Plan |
 |---|---|---|
-| Unit tests for all code, run automatically in CI (4) | Done and ongoing. `main` plus the static analysis branch on 2026-12-03: **262 unit tests, all passing: 188 backend (JUnit), 74 frontend (Node)**. CI runs both on every push and pull request | Every Sprint 4 pull request adds tests for its code |
-| Static analysis in the CI pipeline, findings fixed with commits linked to the reports (5.3) | **Done, in review** (PR #212). PMD and SpotBugs with FindSecBugs on the backend, ESLint on the frontend, in a CI job that fails on any finding. The first run found 69 issues (SA-01 to SA-17); merging `main` on 2026-12-03 found 2 more in the AI job matching code (SA-18, SA-19). All are resolved, each in a commit that names its ID and links the report | Details, reports and the commit for each finding: [documentation/static_analysis/](../static_analysis/README.md). Keep the count at zero: fix new findings in the same PR, or turn a rule off in the config with a reason |
+| Unit tests for all code, run automatically in CI (4) | Done and ongoing. `main` on 2026-12-03, after #211, #212 and #213: **266 unit tests, all passing: 192 backend (JUnit), 74 frontend (Node)**. CI runs both on every push and pull request | Every Sprint 4 pull request adds tests for its code |
+| Static analysis in the CI pipeline, findings fixed with commits linked to the reports (5.3) | **Done** (PR #212, merged 2026-12-03). PMD and SpotBugs with FindSecBugs on the backend, ESLint on the frontend, in a CI job that fails on any finding. The first run found 69 issues (SA-01 to SA-17); merging `main` on 2026-12-03 found 2 more in the AI job matching code (SA-18, SA-19). All are resolved, each in a commit that names its ID and links the report | Details, reports and the commit for each finding: [documentation/static_analysis/](../static_analysis/README.md). Keep the count at zero: fix new findings in the same PR, or turn a rule off in the config with a reason |
 | Code review on all Sprint 4 features, by someone other than the author (5.2) | Partly. Pull requests are used, but several Sprint 3 ones and the Sprint 4 PRs #205, #209, #210 and #211 were merged without a review, and `main` is still unprotected (2026-12-03) | Turn on branch protection for `main` (1 approving review, CI must pass). Reviews cover correctness, maintainability, security, performance, tests and docs |
 | Repository organization (5.1) | Mostly done: `src/backend`, `src/webapp`, tests next to each, `documentation/`, `minutes/`, `AI_logs/`, `.github/workflows/`, `submissions/` | Remaining: move the `AI_logs/Audrey` files into `SprintN/` folders like everyone else (Shanza's were moved on 2026-12-01); rename `documentation/Sprint1_MemberContribution` to `.md`; move `src/backend/demo-data/*.sql` to a `scripts/` folder; remove the empty `backup_UserStories/`. A repository map is now in the README (Repository layout) |
 | AI feature validation (5.4) | Both features documented in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md), validated in demo mode | Run both features with a real API key once and record the results there |
@@ -98,7 +98,7 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 | AT-35: Job seeker sees their activity over time update after applying | #193 | Not run (the chart exists, from #162) | _create_ |
 | AT-36: Job seeker sorts postings by newest or by deadline | #190 | Not built | _create_ |
 | AT-37: Job seeker attaches a cover letter to an application | #189 | Not built | _create_ |
-| AT-38: Job seeker gets AI job recommendations with a reason for each | #215 | Written; automated parts pass (demo mode). Not run by hand yet | _create_ |
+| AT-38: Job seeker gets AI job recommendations with a reason for each | #215 | Pass (demo mode), 2026-12-03 ([RESULTS.md](../acceptance_tests/RESULTS.md)); step 7 needs a real API key | #216 |
 | AT-39: Notification category preferences | #206 | Not written (PR #208 in review) | _create_ |
 | AT-40: Application stage durations | #207 | Not written (PR #208 in review) | _create_ |
 | AT-26: Deadline reminders (from Sprint 3) | #6 | Blocked until saved jobs exist (#62) | #155 |
@@ -108,9 +108,9 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 ## Risks
 
 - **Second AI feature only tested in demo mode.** AI job matching is merged (PR #211), but like resume suggestions it has never run against the real Claude API
-- **Static analysis not on `main` yet.** It's worth 10 of the 100 Sprint 4 points. PR #212 adds it with every finding resolved, but needs a review before it merges; until then new code on `main` isn't checked
+- **Keeping static analysis at zero.** It's worth 10 of the 100 Sprint 4 points. Since #212 merged on 2026-12-03, the CI job fails on any new finding, so each pull request has to fix its findings or turn a rule off with a written reason (see [documentation/static_analysis/](../static_analysis/README.md))
 - **No Anthropic API key.** Both AI features only run in demo mode until the team has a key. Decide who holds it, and test each feature once with a real key before the demo
-- **Code review.** Pull requests merged without a second reviewer lose code review points. Branch protection prevents this. PRs #205, #209, #210 and #211 were merged on 2026-12-01 without reviews, and the open #208, #212 and #213 have none yet. `main` is still unprotected (checked 2026-12-03)
+- **Code review.** Pull requests merged without a second reviewer lose code review points. Branch protection prevents this. PRs #205, #209, #210 and #211 (2026-12-01) and #212, #213 and #214 (2026-12-03) were merged without reviews, and the open #208 has none yet. `main` is still unprotected (checked 2026-12-03)
 - **PR #208 conflicts with `main`.** Since #205 merged, #208 conflicts in `NotificationService.java`, `NotificationControllerTests.java`, `notifications.js` and `shell.js`; Hiru is resolving them on the PR branch
 - **TA approval for #206 and #207.** Both are new team-proposed features; get approval recorded before they merge
 - **Deadline reminders can't be demoed** until saved jobs (#62) exist
@@ -124,9 +124,11 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 - [ ] Review and merge PR #208 after Hiru resolves its conflicts with `main`
 - [ ] Record TA approval for the team-proposed stories #206 and #207, and write AT-39 and AT-40
 - [x] Build AI job matching with tests, acceptance test and validation section, and merge it (PR #211, 2026-12-01, without a review)
-- [ ] Run AT-38 by hand (story #215 created 2026-12-03) and get #211 reviewed after the fact
-- [ ] Review and merge static analysis (PR #212: PMD, SpotBugs and ESLint in CI, all findings resolved, reports in `documentation/static_analysis/`)
-- [ ] Review and merge PR #213 (authentication, profile and resume improvements) after checking existing logins still work
+- [x] Run AT-38 by hand: passed in demo mode 2026-12-03 (story #215, issue #216); step 7 waits for a real API key
+- [ ] Get #211 (AI job matching) reviewed after the fact
+- [x] Merge static analysis (PR #212, 2026-12-03, without a review: PMD, SpotBugs and ESLint in CI, all findings resolved, reports in `documentation/static_analysis/`)
+- [x] Merge PR #213 (authentication, profile and resume improvements), 2026-12-03, without a review
+- [ ] Review #213 after the fact, and check in the browser that an account created before #213 can still log in
 - [ ] Turn on branch protection for `main` (1 review, CI must pass)
 - [ ] Finish the repository cleanup listed above
 - [ ] Rerun all acceptance tests on the final build and record them in [RESULTS.md](../acceptance_tests/RESULTS.md)

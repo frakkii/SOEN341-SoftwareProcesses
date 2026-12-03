@@ -1,6 +1,6 @@
 # Sprint 4 Member Contributions
 
-Started on 2026-11-26 and updated on 2026-12-01 from GitHub pull requests, branches and issues. Each member should check their own section, add anything missing (pull requests, reviews given, static analysis fixes, meetings), and fill in **Time spent**. **Planned** comes from the Sprint 4 planning meeting; the task split is in the [Sprint 4 plan](sprint_planning/Sprint4_Plan.md).
+Started on 2026-11-26 and updated on 2026-12-03 from GitHub pull requests, branches and issues. Each member should check their own section, add anything missing (pull requests, reviews given, static analysis fixes, meetings), and fill in **Time spent**. **Planned** comes from the Sprint 4 planning meeting; the task split is in the [Sprint 4 plan](sprint_planning/Sprint4_Plan.md).
 
 Repository: https://github.com/frakkii/SOEN341-SoftwareProcesses
 
@@ -13,18 +13,22 @@ For each member, list:
 - AI log: `AI_logs/<name>/Sprint4/`, including the Sprint 4 PDF report
 
 ## Maria-Francesca Staicu (40324837)
-**Planned:** _from the Sprint 4 planning meeting_
+**Planned:** 4 hours
 
 - Recruiter dashboard (Sprint 4 feature 4, story #191): `GET /api/recruiter/dashboard` with posting counts, applicant counts (total, new this week, awaiting review), applicants per stage, per-posting counts and recent activity, for the recruiter's own postings only and with no applicant contact details. Rebuilt Recruiter Home with six tiles, Active/Archived tabs, new and to-review badges, deadline notes, Applicants and Edit links, a pipeline card, an activity feed and empty states. Manage postings now opens a posting's edit dialog from `?edit=<id>`. Branch `feature/recruiter-dashboard`, PR [#209](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/209) (merged 2026-12-01). Closed stories #8, #9 and #191 with notes on where each part was done
 - Tests: `RecruiterDashboardServiceTest` (6), 3 dashboard tests in `RecruiterControllerTests`, `recruiterDashboard.test.js` (10). All 214 unit tests pass (152 backend, 62 frontend)
 - AT-34 rewritten for the dashboard and run by hand on 2026-11-26: passed ([RESULTS.md](acceptance_tests/RESULTS.md)). Merged AT-34 to AT-37 (written at the end of Sprint 3) into the acceptance test script
-- Sprint 4 plan with feature status, gaps, quality work and risks: [Sprint4_Plan.md](sprint_planning/Sprint4_Plan.md)
-- AI feature validation document (guidelines section 5.4), with the resume suggestions feature fully documented and a template for job matching: [AI_FEATURE_VALIDATION.md](ai_features/AI_FEATURE_VALIDATION.md)
+- AI job matching (Sprint 4 feature 6, the second AI feature, story [#215](https://github.com/frakkii/SOEN341-SoftwareProcesses/issues/215)): `GET /api/jobs/recommendations` recommends up to 5 open postings the job seeker hasn't applied to, from their current resume and profile, each with a reason and shared keywords. Claude's reply is checked before use (made-up posting ids and keywords not in the posting are dropped), the prompt treats resume and posting text as data, and results are reused for 15 minutes. A clearly labeled demo mode (keyword overlap) runs without an API key. "Recommended for you" section on the Postings page with loading, empty and error states. Moved the shared Claude call and error handling into `ClaudeCalls`, used by both AI features. PR [#211](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/211) (merged 2026-12-01)
+- Tests for AI job matching: 33 backend (`JobRecommendationControllerTests`, `JobRecommendationServiceTest`, `DemoJobMatcherTest`, `ClaudeJobMatcherTest`, `AiConfigTest`) and 12 frontend (`jobRecommendations.test.js`)
+- AT-38 (AI job matching) written, its issue [#216](https://github.com/frakkii/SOEN341-SoftwareProcesses/issues/216) created under story #215, and run by hand on 2026-12-03: passed in demo mode; step 7 (prompt injection) waits for a real API key ([RESULTS.md](acceptance_tests/RESULTS.md))
+- Sprint 4 plan with feature status, gaps, quality work and risks: [Sprint4_Plan.md](sprint_planning/Sprint4_Plan.md). Brought up to date on 2026-12-03 in PR [#214](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/214)
+- AI feature validation document (guidelines section 5.4), with both AI features documented: resume suggestions (section 1) and AI job matching (section 2): [AI_FEATURE_VALIDATION.md](ai_features/AI_FEATURE_VALIDATION.md)
+- Project board: created story #215 and AT-38 issue #216 and added both to the board
 - This contribution log
 - Checked open PRs against each other on 2026-12-01: PR #208 and the dashboard branch merge cleanly and all tests pass together (156 backend, 65 frontend); PRs #205 and #208 conflict in 4 notification files. Recorded in the Sprint 4 plan
-- Static analysis (Sprint 4 section 5.3): added PMD, SpotBugs with FindSecBugs and ESLint to a new CI job that fails on any finding. The first run found 69 issues in 17 groups (SA-01 to SA-17); fixed or resolved each one in its own commit that names the finding and links the saved report, including a possible null-pointer crash in resume upload, lost exception causes, and the CSRF finding (mitigated by the SameSite session cookie, now guarded by a test). 2 new tests. Branch `quality/static-analysis`, [documentation/static_analysis/](static_analysis/README.md)
-- AI log: `AI_logs/Francesca/Sprint4/`
-- **Time spent:** _[...]_
+- Static analysis (Sprint 4 section 5.3): added PMD, SpotBugs with FindSecBugs and ESLint to a new CI job that fails on any finding. The first run found 69 issues in 17 groups (SA-01 to SA-17); fixed or resolved each one in its own commit that names the finding and links the saved report, including a possible null-pointer crash in resume upload, lost exception causes, and the CSRF finding (mitigated by the SameSite session cookie, now guarded by a test). 2 new tests. After merging `main` on 2026-12-03, fixed the build where the AI job matching refactor met the static analysis fixes, fixed SA-18 and mitigated SA-19 (both in the job matching code), and got back to 0 findings. PR [#212](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/212) (merged 2026-12-03), [documentation/static_analysis/](static_analysis/README.md)
+- AI logs: `AI_logs/Francesca/Sprint4/` (task 1 recruiter dashboard and Sprint 4 docs, task 2 AI job matching, task 3 static analysis fix, plan update and AT-38)
+- **Time spent:** 5 hours
 
 ## Audrey Prevost (40027535)
 **Planned:** _[...]_
