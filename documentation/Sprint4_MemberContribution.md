@@ -75,5 +75,11 @@ For each member, list:
 ## Dani Tannir (40298707)
 **Planned:** User story, user authentication and profile management (feature 1), backend and maybe frontend (Meeting 5, 2026-11-26)
 
-- _[...]_
-- **Time spent:** _[...]_
+- Improved user authentication (feature 1) by adding password hashing for registration and login.
+- Added recruiter profile editing, allowing recruiters to update and save their personal and company information.
+- Improved resume management by allowing job seekers to view and restore previous resume versions.
+- Added backend tests in `AuthControllerTests` and `ProfileControllerTests`.
+- Tests: 190 backend and 74 frontend tests passed with no failures. Verified that the application starts successfully using a local H2 database.
+- Branch `feature/profile-management`, PR [#213](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/213).
+- AI log: `AI_logs/Dani/Sprint4/` (Sprint 4 PDF report covering implementation assistance, testing and troubleshooting).
+- **Time spent:** 4 hours
