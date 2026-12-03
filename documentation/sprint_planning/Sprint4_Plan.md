@@ -72,7 +72,7 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 
 | Task | Assignee | Issue | Status |
 |---|---|---|---|
-| User story and acceptance test (AT-38) | frakkii | #215 | Story #215 created 2026-12-03; AT-38 written in [ACCEPTANCE_TESTS.md](../acceptance_tests/ACCEPTANCE_TESTS.md), not run by hand yet |
+| User story and acceptance test (AT-38) | frakkii | #215 | Story #215 and AT-38 issue #216 created 2026-12-03; AT-38 written in [ACCEPTANCE_TESTS.md](../acceptance_tests/ACCEPTANCE_TESTS.md), not run by hand yet |
 | Backend: `GET /api/jobs/recommendations` (job seekers only). Candidates are open postings with a deadline today or later that the seeker hasn't applied to, at most 25 sent to Claude (keyword pre-selection when there are more). Reuses `AiConfig`, `ResumeContentReader` and the Claude call and error handling now shared in `ClaudeCalls`; structured output (`JobMatches`) with a reason and shared keywords per match; made-up ids and keywords not in the posting are dropped; result reused for 15 minutes while nothing changes. Demo mode without an API key ranks by keyword overlap and labels every reason as a demo | frakkii | #215 | Done: PR #211 (merged 2026-12-01) |
 | Frontend: "Recommended for you" on the Postings page (`jobs.html`), with each job's reason, shared keywords, the AI notice and a demo label; loading, no resume, no postings, no matches and error states with retry. Display logic in `js/jobRecommendations.js` | frakkii | #215 | Done: PR #211 (merged 2026-12-01) |
 | Tests: 33 backend (`JobRecommendationControllerTests`, `JobRecommendationServiceTest`, `DemoJobMatcherTest`, `ClaudeJobMatcherTest`, `AiConfigTest`), 12 frontend (`jobRecommendations.test.js`): open, not applied, no resume, no postings, made-up ids, demo mode, 401 and 403. All 186 backend and 74 frontend tests pass | frakkii | #215 | Done: PR #211 (merged 2026-12-01) |
@@ -119,7 +119,7 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 
 - [ ] Sprint 4 planning meeting: assign the open work above, record the minutes in `minutes/`
 - [ ] Get TA approval for any new or changed team-proposed feature
-- [ ] Create issues for the _new_ tasks and AT-34 to AT-38, link them to their stories, and add them to the board
+- [ ] Create issues for the _new_ tasks and AT-34 to AT-37, link them to their stories, and add them to the board (AT-38 done: #216 under story #215)
 - [x] Merge the recruiter dashboard (PR #209) and real-time notifications (PR #205), 2026-12-01, both without reviews
 - [ ] Review and merge PR #208 after Hiru resolves its conflicts with `main`
 - [ ] Record TA approval for the team-proposed stories #206 and #207, and write AT-39 and AT-40
