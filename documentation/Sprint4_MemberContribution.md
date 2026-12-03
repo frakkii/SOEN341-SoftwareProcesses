@@ -13,7 +13,7 @@ For each member, list:
 - AI log: `AI_logs/<name>/Sprint4/`, including the Sprint 4 PDF report
 
 ## Maria-Francesca Staicu (40324837)
-**Planned:** _from the Sprint 4 planning meeting_
+**Planned:** 4 hours
 
 - Recruiter dashboard (Sprint 4 feature 4, story #191): `GET /api/recruiter/dashboard` with posting counts, applicant counts (total, new this week, awaiting review), applicants per stage, per-posting counts and recent activity, for the recruiter's own postings only and with no applicant contact details. Rebuilt Recruiter Home with six tiles, Active/Archived tabs, new and to-review badges, deadline notes, Applicants and Edit links, a pipeline card, an activity feed and empty states. Manage postings now opens a posting's edit dialog from `?edit=<id>`. Branch `feature/recruiter-dashboard`, PR [#209](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/209) (merged 2026-12-01). Closed stories #8, #9 and #191 with notes on where each part was done
 - Tests: `RecruiterDashboardServiceTest` (6), 3 dashboard tests in `RecruiterControllerTests`, `recruiterDashboard.test.js` (10). All 214 unit tests pass (152 backend, 62 frontend)
@@ -28,7 +28,7 @@ For each member, list:
 - Checked open PRs against each other on 2026-12-01: PR #208 and the dashboard branch merge cleanly and all tests pass together (156 backend, 65 frontend); PRs #205 and #208 conflict in 4 notification files. Recorded in the Sprint 4 plan
 - Static analysis (Sprint 4 section 5.3): added PMD, SpotBugs with FindSecBugs and ESLint to a new CI job that fails on any finding. The first run found 69 issues in 17 groups (SA-01 to SA-17); fixed or resolved each one in its own commit that names the finding and links the saved report, including a possible null-pointer crash in resume upload, lost exception causes, and the CSRF finding (mitigated by the SameSite session cookie, now guarded by a test). 2 new tests. After merging `main` on 2026-12-03, fixed the build where the AI job matching refactor met the static analysis fixes, fixed SA-18 and mitigated SA-19 (both in the job matching code), and got back to 0 findings. PR [#212](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/212) (merged 2026-12-03), [documentation/static_analysis/](static_analysis/README.md)
 - AI logs: `AI_logs/Francesca/Sprint4/` (task 1 recruiter dashboard and Sprint 4 docs, task 2 AI job matching, task 3 static analysis fix, plan update and AT-38)
-- **Time spent:** _[...]_
+- **Time spent:** 5 hours
 
 ## Audrey Prevost (40027535)
 **Planned:** _[...]_
