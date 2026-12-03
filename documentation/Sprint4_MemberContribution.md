@@ -67,9 +67,9 @@ For each member, list:
 - Wrote two team-proposed user stories with acceptance criteria and tasks: #206 (notification category preferences) and #207 (application stage durations)
 - Notification category preferences (#206): per-user, per-role settings on the Notifications page, all categories on by default; turning one off stops future notifications of that type and keeps existing ones. `NotificationPreference` entity, migration `V12`, read and update endpoints
 - Application stage durations (#207): each application's stage history is recorded when it is submitted and on every status change, and the dashboard shows time spent in each stage, with "History unavailable" for older applications. `ApplicationStatusHistory` entity, migration `V13`
-- Tests: 4 backend and 3 frontend; CI passes (147 backend, 55 frontend)
-- Both in PR [#208](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/208) (open, branch `sprint4-hiru-notifications-analytics`)
-- _[...]_
+- Tests: 4 backend and 3 frontend; full suites pass (205 backend, 77 frontend). See [CI run 47225716981](https://github.com/frakkii/SOEN341-SoftwareProcesses/actions/runs/47225716981)
+- Both in PR [#208](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/208) (open draft, conflicts resolved; branch `sprint4-hiru-notifications-analytics`)
+- Manually verified that Interview invitation stayed off after saving and refreshing the Notifications page.
 - **Time spent:** 5 hours
 
 ## Dani Tannir (40298707)
