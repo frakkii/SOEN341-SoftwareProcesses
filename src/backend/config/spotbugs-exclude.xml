@@ -33,4 +33,15 @@
         </Or>
     </Match>
 
+    <!-- SA-19: "potential XML injection" where posting text goes inside the <posting> tags of
+         the AI job matching prompt. No XML parser reads this text: it is a prompt for Claude,
+         and ClaudeCalls.dataText already swaps < and > for look-alike characters, so a posting
+         can't close its tag or open a new one. ClaudeJobMatcherTest.postingsCantCloseTheirTagsEarly
+         fails if that escaping is removed. -->
+    <Match>
+        <Class name="com.example.demo.service.ClaudeJobMatcher"/>
+        <Method name="postingsText"/>
+        <Bug pattern="POTENTIAL_XML_INJECTION"/>
+    </Match>
+
 </FindBugsFilter>
