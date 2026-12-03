@@ -1,6 +1,6 @@
 # Sprint 4 Member Contributions
 
-Started on 2026-11-26 and updated on 2026-12-03 from GitHub pull requests, branches and issues. Each member should check their own section, add anything missing (pull requests, reviews given, static analysis fixes, meetings), and fill in **Time spent**. **Planned** comes from the Sprint 4 planning meeting; the task split is in the [Sprint 4 plan](sprint_planning/Sprint4_Plan.md).
+Started on 2026-11-26 and updated on 2026-12-03 from GitHub pull requests, branches and issues. Each member should check their own section, add anything missing (pull requests, reviews given, static analysis fixes, meetings), and fill in **Time spent**. **Planned** comes from the Sprint 4 planning meeting ([Meeting 5](../minutes/2026-11-26_meeting5_sprint4-planning.md)); the task split is in the [Sprint 4 plan](sprint_planning/Sprint4_Plan.md).
 
 Repository: https://github.com/frakkii/SOEN341-SoftwareProcesses
 
@@ -31,32 +31,32 @@ For each member, list:
 - **Time spent:** 5 hours
 
 ## Audrey Prevost (40027535)
-**Planned:** _[...]_
+**Planned:** User story, database and frontend of the AI-enhanced features (feature 6) (Meeting 5, 2026-11-26)
 
 - _[...]_
 - **Time spent:** _[...]_
 
 ## Donald Champ (40270957)
-**Planned:** _[...]_
+**Planned:** User story, backend of the AI-enhanced features (feature 6) (Meeting 5, 2026-11-26)
 
 - _[...]_
 - **Time spent:** _[...]_
 
 ## Shanza Riasat (40337845)
-**Planned:** _[...]_
+**Planned:** User story, job application submission and tracking (feature 3), frontend and backend (Meeting 5, 2026-11-26)
 
 - Real-time job seeker notifications (job seekers are notified when a new posting is added): PR [#205](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/205) (merged 2026-12-01)
 - _[...]_
 - **Time spent:** _[...]_
 
 ## Mario Habib (40283335)
-**Planned:** _[...]_
+**Planned:** User story, job search and listings (feature 2), frontend and backend (Meeting 5, 2026-11-26)
 
 - _[...]_
 - **Time spent:** _[...]_
 
 ## Hirushi Rathnayaka (40237379)
-**Planned:** _[...]_
+**Planned:** User story, notifications and analytics (feature 5), backend and frontend (Meeting 5, 2026-11-26)
 
 - Wrote two team-proposed user stories with acceptance criteria and tasks: #206 (notification category preferences) and #207 (application stage durations)
 - Notification category preferences (#206): per-user, per-role settings on the Notifications page, all categories on by default; turning one off stops future notifications of that type and keeps existing ones. `NotificationPreference` entity, migration `V12`, read and update endpoints
@@ -67,7 +67,7 @@ For each member, list:
 - **Time spent:** _[...]_
 
 ## Dani Tannir (40298707)
-**Planned:** _[...]_
+**Planned:** User story, user authentication and profile management (feature 1), backend and maybe frontend (Meeting 5, 2026-11-26)
 
 - _[...]_
 - **Time spent:** _[...]_
