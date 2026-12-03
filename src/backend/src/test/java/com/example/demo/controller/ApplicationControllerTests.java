@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.example.demo.model.Application;
 import com.example.demo.model.ApplicationStatus;
 import com.example.demo.repository.ApplicationRepository;
@@ -32,6 +33,8 @@ import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -60,6 +63,8 @@ class ApplicationControllerTests {
     // Job postings are created by the recruiter posting feature, so the tests insert them directly
     @Autowired
     private JdbcTemplate jdbc;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     // Registers a new account, logs in and returns the logged-in session
     private MockHttpSession loggedIn(String role, String email) throws Exception {
@@ -130,6 +135,24 @@ class ApplicationControllerTests {
                 .session(session));
     }
 
+    private ResultActions applyWithCoverLetter(MockHttpSession session, Integer postId, String coverLetter)
+            throws Exception {
+        return mockMvc.perform(post("/api/applications")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"postId\":" + postId + ",\"coverLetter\":"
+                        + objectMapper.writeValueAsString(coverLetter) + "}")
+                .session(session));
+    }
+
+    private ResultActions applyWithCoverLetterFile(MockHttpSession session, Integer postId, String fileName, String text)
+            throws Exception {
+        return mockMvc.perform(multipart("/api/applications")
+                .file(new MockMultipartFile("coverLetter", fileName, "application/octet-stream",
+                        ResumeControllerTests.contents(fileName, text)))
+                .param("postId", String.valueOf(postId))
+                .session(session));
+    }
+
     // Applies and returns the new application's id
     private Long appliedId(MockHttpSession session, Integer postId) throws Exception {
         String body = apply(session, postId)
@@ -163,6 +186,124 @@ class ApplicationControllerTests {
         // Stored and linked to the right job seeker and posting
         Integer personId = personUsers.findByEmailIgnoreCase(email).orElseThrow().getId();
         assertThat(applications.existsByPersonIdAndPostId(personId, postId)).isTrue();
+        assertThat(jdbc.queryForObject("SELECT cover_letter FROM application WHERE person_id = ? AND post_id = ?",
+                String.class, personId, postId)).isNull();
+    }
+
+    @Test
+    void jobSeekerCanSubmitAndSaveACoverLetter() throws Exception {
+        MockHttpSession session = jobSeekerWithResume();
+        Integer postId = openPosting();
+        String coverLetter = "  Dear hiring team,\nI am excited to apply.\n  ";
+
+        applyWithCoverLetter(session, postId, coverLetter)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.application.postId").value(postId));
+
+        Integer personId = (Integer) session.getAttribute(AuthController.SESSION_USER_ID);
+        assertThat(jdbc.queryForObject("SELECT cover_letter FROM application WHERE person_id = ? AND post_id = ?",
+                String.class, personId, postId)).isEqualTo("Dear hiring team,\nI am excited to apply.");
+    }
+
+    @Test
+    void coverLetterCannotExceedTheSupportedLength() throws Exception {
+        String tooLong = "x".repeat(10001);
+
+        applyWithCoverLetter(jobSeekerWithResume(), openPosting(), tooLong)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Cover letter must be at most 10000 characters."));
+    }
+
+    @Test
+    void jobSeekerCanUploadAndDownloadPdfCoverLetterForTheirApplication() throws Exception {
+        MockHttpSession session = jobSeekerWithResume();
+        Integer postId = openPosting();
+        byte[] pdf = ResumeControllerTests.contents("letter.pdf", "Dear hiring team");
+
+        String body = applyWithCoverLetterFile(session, postId, "letter.pdf", "Dear hiring team")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.application.coverLetterFileName").value("letter.pdf"))
+                .andReturn().getResponse().getContentAsString();
+        Long applicationId = ((Number) JsonPath.read(body, "$.application.id")).longValue();
+        Integer personId = (Integer) session.getAttribute(AuthController.SESSION_USER_ID);
+        assertThat(jdbc.queryForObject(
+                "SELECT cover_letter_data FROM application WHERE person_id = ? AND post_id = ?",
+                byte[].class, personId, postId)).isEqualTo(pdf);
+
+        mockMvc.perform(get("/api/applications").session(session))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].coverLetterFileName").value("letter.pdf"));
+        mockMvc.perform(get("/api/applications/" + applicationId + "/cover-letter").session(session))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/pdf"))
+                .andExpect(content().bytes(pdf));
+
+        mockMvc.perform(get("/api/applications/" + applicationId + "/cover-letter")
+                        .session(jobSeekerWithResume()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Application not found."));
+    }
+
+    @Test
+    void applicationAcceptsDocxCoverLetterAndStillAllowsMultipartWithoutOne() throws Exception {
+        MockHttpSession session = jobSeekerWithResume();
+        Integer postWithLetter = openPosting();
+        byte[] docx = ResumeControllerTests.contents("letter.docx", "My qualifications");
+
+        applyWithCoverLetterFile(session, postWithLetter, "letter.docx", "My qualifications")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.application.coverLetterFileName").value("letter.docx"));
+        Integer postWithoutLetter = openPosting();
+        mockMvc.perform(multipart("/api/applications")
+                        .param("postId", String.valueOf(postWithoutLetter))
+                        .session(session))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.application.coverLetterFileName").doesNotExist());
+
+        Integer personId = (Integer) session.getAttribute(AuthController.SESSION_USER_ID);
+        assertThat(jdbc.queryForObject(
+                "SELECT cover_letter_data FROM application WHERE person_id = ? AND post_id = ?",
+                byte[].class, personId, postWithLetter)).isEqualTo(docx);
+        assertThat(jdbc.queryForObject(
+                "SELECT cover_letter_data FROM application WHERE person_id = ? AND post_id = ?",
+                byte[].class, personId, postWithoutLetter)).isNull();
+    }
+
+    @Test
+    void coverLetterUploadRejectsUnsupportedAndMismatchedFiles() throws Exception {
+        MockHttpSession session = jobSeekerWithResume();
+        Integer postId = openPosting();
+
+        mockMvc.perform(multipart("/api/applications")
+                        .file(new MockMultipartFile("coverLetter", "letter.txt", "text/plain", "letter".getBytes()))
+                        .param("postId", String.valueOf(postId))
+                        .session(session))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Cover letter must be a PDF, DOC or DOCX file."));
+
+        mockMvc.perform(multipart("/api/applications")
+                        .file(new MockMultipartFile("coverLetter", "letter.pdf", "application/pdf",
+                                "not a PDF".getBytes()))
+                        .param("postId", String.valueOf(postId))
+                        .session(session))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("File contents do not match the file extension."));
+        assertThat(applications.findAll()).noneMatch(application -> application.getPostId().equals(postId));
+    }
+
+    @Test
+    void coverLetterUploadRejectsFilesLargerThanFiveMegabytes() throws Exception {
+        MockHttpSession session = jobSeekerWithResume();
+        Integer postId = openPosting();
+        byte[] oversized = new byte[5 * 1024 * 1024 + 1];
+
+        mockMvc.perform(multipart("/api/applications")
+                        .file(new MockMultipartFile("coverLetter", "letter.pdf", "application/pdf", oversized))
+                        .param("postId", String.valueOf(postId))
+                        .session(session))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Cover letter must be 5 MB or smaller."));
+        assertThat(applications.findAll()).noneMatch(application -> application.getPostId().equals(postId));
     }
 
     @Test

@@ -25,7 +25,7 @@
     }
   };
 
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const PATHS = {
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
@@ -110,7 +110,7 @@
   // the server's message and .status. A 401 means the session ended, so go back to login.
   async function api(url, options = {}) {
     const opts = { credentials: 'same-origin', ...options };
-    if (opts.body && typeof opts.body !== 'string') {
+    if (opts.body && typeof opts.body !== 'string' && !(opts.body instanceof FormData)) {
       opts.headers = { 'Content-Type': 'application/json', ...opts.headers };
       opts.body = JSON.stringify(opts.body);
     }

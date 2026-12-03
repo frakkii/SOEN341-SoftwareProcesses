@@ -16,7 +16,8 @@ public record ApplicationResponse(
         String appliedAt,
         String updatedAt,
         boolean historyAvailable,
-        List<StageDuration> stageDurations
+        List<StageDuration> stageDurations,
+        String coverLetterFileName
 ) {
     public static ApplicationResponse from(
             Application application,
@@ -33,7 +34,8 @@ public record ApplicationResponse(
                 application.getAppliedAt().toString(),
                 application.getUpdatedAt().toString(),
                 historyAvailable,
-                stageDurations
+                stageDurations,
+                application.getCoverLetterFileName()
         );
     }
 

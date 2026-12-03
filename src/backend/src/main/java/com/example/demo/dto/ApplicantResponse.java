@@ -16,6 +16,8 @@ public record ApplicantResponse(
         String status,
         String appliedAt,
         String updatedAt,
+        String coverLetter,
+        String coverLetterFileName,
         boolean hasResume
 ) {
     public static ApplicantResponse from(Application application, PersonUser person, boolean hasResume) {
@@ -30,6 +32,8 @@ public record ApplicantResponse(
                 application.getStatus().getLabel(),
                 application.getAppliedAt().toString(),
                 application.getUpdatedAt().toString(),
+                application.getCoverLetter(),
+                application.getCoverLetterFileName(),
                 hasResume
         );
     }

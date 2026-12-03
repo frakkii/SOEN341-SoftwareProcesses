@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -36,6 +37,8 @@ class RecruiterControllerTests {
 
     @Autowired
     private JdbcTemplate jdbc;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     // Registers a new account, logs in and returns the logged-in session
     private MockHttpSession loggedIn(String role) throws Exception {
@@ -75,15 +78,42 @@ class RecruiterControllerTests {
 
     // A job seeker with a resume applies to the posting; returns the application id
     private Long applyTo(Integer postId) throws Exception {
+        return applyTo(postId, (String) null);
+    }
+
+    private Long applyTo(Integer postId, String coverLetter) throws Exception {
         MockHttpSession jobSeeker = loggedIn("Job Seeker");
         mockMvc.perform(multipart("/api/resume")
                         .file(new MockMultipartFile("resume", "cv.pdf", "application/pdf",
                                 ResumeControllerTests.contents("cv.pdf", "my resume")))
                         .session(jobSeeker))
                 .andExpect(status().isCreated());
+        String applicationRequest = coverLetter == null
+                ? "{\"postId\":" + postId + "}"
+                : "{\"postId\":" + postId + ",\"coverLetter\":"
+                        + objectMapper.writeValueAsString(coverLetter) + "}";
         String body = mockMvc.perform(post("/api/applications")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"postId\":" + postId + "}")
+                        .content(applicationRequest)
+                        .session(jobSeeker))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Number id = JsonPath.read(body, "$.application.id");
+        return id.longValue();
+    }
+
+    private Long applyToWithCoverLetterFile(Integer postId, String fileName, String text) throws Exception {
+        MockHttpSession jobSeeker = loggedIn("Job Seeker");
+        mockMvc.perform(multipart("/api/resume")
+                        .file(new MockMultipartFile("resume", "cv.pdf", "application/pdf",
+                                ResumeControllerTests.contents("cv.pdf", "my resume")))
+                        .session(jobSeeker))
+                .andExpect(status().isCreated());
+
+        String body = mockMvc.perform(multipart("/api/applications")
+                        .file(new MockMultipartFile("coverLetter", fileName, "application/octet-stream",
+                                ResumeControllerTests.contents(fileName, text)))
+                        .param("postId", String.valueOf(postId))
                         .session(jobSeeker))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
@@ -431,7 +461,8 @@ class RecruiterControllerTests {
     void recruiterSeesWhoAppliedToTheirPosting() throws Exception {
         MockHttpSession recruiter = loggedIn("Recruiter");
         Integer postId = createPosting(recruiter);
-        Long applicationId = applyTo(postId);
+        String coverLetter = "I am excited to apply.\nMy experience matches this role.";
+        Long applicationId = applyTo(postId, coverLetter);
 
         mockMvc.perform(get("/api/recruiter/postings/" + postId + "/applications").session(recruiter))
                 .andExpect(status().isOk())
@@ -439,8 +470,31 @@ class RecruiterControllerTests {
                 .andExpect(jsonPath("$[0].applicationId").value(applicationId))
                 .andExpect(jsonPath("$[0].name").value("Jane"))
                 .andExpect(jsonPath("$[0].status").value("Applied"))
+                .andExpect(jsonPath("$[0].coverLetter").value(coverLetter))
                 .andExpect(jsonPath("$[0].hasResume").value(true))
                 .andExpect(jsonPath("$[0].password").doesNotExist());
+    }
+
+    @Test
+    void recruiterCanDownloadTheCoverLetterAttachedToTheirApplicant() throws Exception {
+        MockHttpSession recruiter = loggedIn("Recruiter");
+        Integer postId = createPosting(recruiter);
+        byte[] coverLetter = ResumeControllerTests.contents("application.docx", "Dear employer");
+        Long applicationId = applyToWithCoverLetterFile(postId, "application.docx", "Dear employer");
+
+        mockMvc.perform(get("/api/recruiter/postings/" + postId + "/applications").session(recruiter))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].coverLetterFileName").value("application.docx"));
+        mockMvc.perform(get("/api/recruiter/applications/" + applicationId + "/cover-letter").session(recruiter))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type",
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+                .andExpect(content().bytes(coverLetter));
+
+        mockMvc.perform(get("/api/recruiter/applications/" + applicationId + "/cover-letter")
+                        .session(loggedIn("Recruiter")))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Application not found."));
     }
 
     @Test
