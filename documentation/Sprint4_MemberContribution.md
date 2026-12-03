@@ -68,7 +68,7 @@ For each member, list:
 - Tests: 4 backend and 3 frontend; CI passes (147 backend, 55 frontend)
 - Both in PR [#208](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/208) (open, branch `sprint4-hiru-notifications-analytics`)
 - _[...]_
-- **Time spent:** _[...]_
+- **Time spent:** 5 hours
 
 ## Dani Tannir (40298707)
 **Planned:** User story, user authentication and profile management (feature 1), backend and maybe frontend (Meeting 5, 2026-11-26)
