@@ -529,7 +529,7 @@ Regenerate this file with `.\create-acceptance-test-issues.ps1 -Markdown`.
 
 **Then** The upcoming reminder shows the job title, formatted deadline, and actionable message; requesting reminders again does not create a duplicate for the same deadline and reminder interval; the expired job is clearly indicated and does not receive an active upcoming reminder; and the no-upcoming-deadlines message is shown when applicable
 
-**Automated coverage:** `Pending: no automated test method currently exists`
+**Automated coverage:** `NotificationControllerTests.savingPostingPersistsItAndMakesItEligibleForDeadlineReminder`, `savedPostingNearDeadlineGetsOneReminderEvenWhenSchedulerRunsTwice`, and `expiredDeadlinesAreIgnoredAndRemindersStayWithTheSavedJobOwner` cover saving, reminder creation, deduplication, and expired postings through the backend. Browser-level verification remains pending.
 
 **Result:** _Not yet run (Pass / Fail, date, tester)_
 

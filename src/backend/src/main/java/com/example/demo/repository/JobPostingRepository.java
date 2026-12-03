@@ -64,7 +64,9 @@ public interface JobPostingRepository extends JpaRepository<JobPosting, Integer>
             JOIN job_postings j ON j.post_id = f.post_id
             WHERE f.status = TRUE
               AND (j.status IS NULL OR j.status = 'Open')
-              AND j.application_deadline = :deadline
+              AND j.application_deadline BETWEEN :today AND :deadlineThrough
             """, nativeQuery = true)
-    List<SavedDeadlineCandidate> findSavedPostingsWithDeadline(@Param("deadline") LocalDate deadline);
+    List<SavedDeadlineCandidate> findSavedPostingsWithDeadline(
+            @Param("today") LocalDate today,
+            @Param("deadlineThrough") LocalDate deadlineThrough);
 }
