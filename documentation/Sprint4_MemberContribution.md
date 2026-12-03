@@ -33,8 +33,8 @@ For each member, list:
 ## Audrey Prevost (40027535)
 **Planned:** User story, database and frontend of the AI-enhanced features (feature 6) (Meeting 5, 2026-11-26)
 
-- _[...]_
-- **Time spent:** _[...]_
+- Tasks shifted ultimately with regard to the Ai feature. (Francesca took care of the AI feature.) I reviewed and merged several sprint 4 PR's and implemented the webpage/interface for job seeker users to view and managed their "favourited" job postings. Created the PR for it and then reviewed the issues flagged by Donald when presented in the CI tests.
+- **Time spent:** approx 4 hours
 
 ## Donald Champ (40270957)
 **Planned:** User story, backend of the AI-enhanced features (feature 6) (Meeting 5, 2026-11-26)
