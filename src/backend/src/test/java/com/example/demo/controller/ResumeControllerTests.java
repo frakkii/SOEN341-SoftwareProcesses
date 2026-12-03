@@ -207,6 +207,16 @@ class ResumeControllerTests {
                 .andExpect(jsonPath("$.message").value("Resume must be a PDF, DOC or DOCX file."));
     }
 
+    // Static analysis SA-02: the file name is read once, so a missing name can't crash the upload
+    @Test
+    void uploadRejectsAFileWithNoName() throws Exception {
+        MockHttpSession session = loggedIn("Job Seeker", uniqueEmail());
+
+        upload(session, new MockMultipartFile("resume", "   ", "application/pdf", contents("cv.pdf", "resume")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value("Invalid file name."));
+    }
+
     @Test
     void uploadRejectsFilesWhoseContentsDoNotMatchTheExtension() throws Exception {
         MockHttpSession session = loggedIn("Job Seeker", uniqueEmail());

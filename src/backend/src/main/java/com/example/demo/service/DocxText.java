@@ -13,6 +13,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Optional;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -28,6 +29,7 @@ public final class DocxText {
     private static final ErrorHandler QUIET_ERRORS = new ErrorHandler() {
         @Override
         public void warning(SAXParseException e) {
+            // Ignored on purpose: warnings never stop the resume from being read
         }
 
         @Override
@@ -52,15 +54,16 @@ public final class DocxText {
     }
 
     public static String extract(byte[] docx) throws UnreadableDocxException {
-        byte[] xml;
+        Optional<byte[]> found;
         try {
-            xml = documentXml(docx);
+            found = documentXml(docx);
         } catch (IOException e) {
             throw new UnreadableDocxException("Not a readable .docx file", e);
         }
-        if (xml == null) {
+        if (found.isEmpty()) {
             throw new UnreadableDocxException("The .docx file has no word/document.xml", null);
         }
+        byte[] xml = found.get();
 
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -107,15 +110,16 @@ public final class DocxText {
         }
     }
 
-    private static byte[] documentXml(byte[] docx) throws IOException {
+    // The bytes of word/document.xml, or empty if the file doesn't have one
+    private static Optional<byte[]> documentXml(byte[] docx) throws IOException {
         try (ZipInputStream zip = new ZipInputStream(new ByteArrayInputStream(docx))) {
             for (ZipEntry entry; (entry = zip.getNextEntry()) != null; ) {
                 if ("word/document.xml".equals(entry.getName())) {
-                    return readLimited(zip);
+                    return Optional.of(readLimited(zip));
                 }
             }
         }
-        return null;
+        return Optional.empty();
     }
 
     private static byte[] readLimited(InputStream in) throws IOException {

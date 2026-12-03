@@ -80,7 +80,13 @@
                 <button type="submit" id="upload-btn">Upload Resume</button>
             </form>
 
-            <div id="message" class="message hidden"></div>
+            <div id="message" class="message hidden" role="status"></div>
+            <section id="versions" class="hidden" style="margin-top:20px">
+                <h2>Resume versions</h2>
+                <p class="subtitle">Choose an earlier resume to use for future applications.</p>
+                <div id="version-list"></div>
+                <p id="version-status" role="status"></p>
+            </section>
         </div>
 
         <div class="cv-side">
@@ -162,6 +168,10 @@
         }
 
         document.getElementById("upload-form").classList.remove("hidden");
+        if (!res.ok && res.status !== 404) {
+            showMessage(data.message || "Could not load your resume.", "error");
+            return;
+        }
         const hasResume = res.ok;
         document.getElementById("current").classList.toggle("hidden", !hasResume);
         document.getElementById("no-resume").classList.toggle("hidden", hasResume);
@@ -175,6 +185,48 @@
         // Suggestions are about one resume: hide them until there is one, and clear old ones after a new upload
         document.getElementById("opt").classList.toggle("hidden", !hasResume);
         resetOptimizer();
+        await loadVersions();
+    }
+
+    async function loadVersions() {
+        const section = document.getElementById("versions");
+        const list = document.getElementById("version-list");
+        const status = document.getElementById("version-status");
+        section.classList.remove("hidden");
+        list.replaceChildren();
+        status.textContent = "Loading versions...";
+        try {
+            const versions = await CC.api("/api/resume/versions");
+            status.textContent = versions.length ? "" : "No saved versions yet.";
+            for (const version of versions) {
+                const row = document.createElement("div");
+                row.className = "current";
+                const title = document.createElement("div");
+                title.className = "file-name";
+                title.textContent = version.fileName + (version.current ? " (Current)" : "");
+                const details = document.createElement("div");
+                details.className = "details";
+                details.textContent = formatSize(version.fileSize) + " · " + new Date(version.uploadedAt).toLocaleString();
+                row.append(title, details);
+                if (!version.current) {
+                    const button = document.createElement("button");
+                    button.type = "button";
+                    button.className = "btn small";
+                    button.textContent = "Make current";
+                    button.addEventListener("click", async () => {
+                        list.querySelectorAll("button").forEach(b => b.disabled = true);
+                        try {
+                            await CC.api("/api/resume/versions/" + version.id + "/current", { method: "PUT" });
+                            await loadResume();
+                            showMessage("Current resume updated.", "success");
+                        } catch (err) { status.textContent = err.message; }
+                        finally { list.querySelectorAll("button").forEach(b => b.disabled = false); }
+                    });
+                    row.append(button);
+                }
+                list.append(row);
+            }
+        } catch (err) { status.textContent = err.message; }
     }
 
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

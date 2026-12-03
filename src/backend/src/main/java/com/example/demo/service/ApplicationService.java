@@ -66,12 +66,12 @@ public class ApplicationService {
             saved = applications.saveAndFlush(new Application(personId, postId));
         } catch (DataIntegrityViolationException e) {
             if (applications.existsByPersonIdAndPostId(personId, postId)) {
-                throw alreadyApplied();
+                throw alreadyApplied(e);
             }
             // Any other database error is not a duplicate: say so instead of "already applied"
             log.error("Could not save application of person {} to posting {}", personId, postId, e);
             throw new ApplicationException(HttpStatus.INTERNAL_SERVER_ERROR,
-                    "Your application couldn't be saved. Please try again.");
+                    "Your application couldn't be saved. Please try again.", e);
         }
         JobPosting posting = postings.findById(postId).orElseThrow();
         notifications.create(
@@ -115,5 +115,9 @@ public class ApplicationService {
 
     private static ApplicationException alreadyApplied() {
         return new ApplicationException(HttpStatus.CONFLICT, "You have already applied to this job.");
+    }
+
+    private static ApplicationException alreadyApplied(Throwable cause) {
+        return new ApplicationException(HttpStatus.CONFLICT, "You have already applied to this job.", cause);
     }
 }

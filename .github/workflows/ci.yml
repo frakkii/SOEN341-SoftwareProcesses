@@ -86,3 +86,70 @@ jobs:
 
       - name: Run frontend tests
         run: node --test src/webapp/tests/*.test.js
+
+  # Static analysis (Sprint 4). Backend: PMD (code smells, error-prone code, unused code) and
+  # SpotBugs with FindSecBugs (bugs and security vulnerabilities). Frontend: ESLint on src/webapp.
+  # Rules and the reasons for any turned off are in src/backend/config/ and eslint.config.js;
+  # findings and fixes are tracked in documentation/static_analysis/.
+  # The job fails if any finding is left, so new code has to pass it before merging.
+  static-analysis:
+    name: Static analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Run PMD and SpotBugs
+        working-directory: src/backend
+        run: ./mvnw -B compile pmd:pmd spotbugs:spotbugs
+
+      - name: Run ESLint
+        run: |
+          npm ci
+          npx eslint --format json --output-file eslint-report.json src/webapp/js src/webapp/tests || true
+          npx eslint src/webapp/js src/webapp/tests || true
+
+      # One table on the run's Summary page, then fail if anything was found
+      - name: Summary
+        if: always()
+        run: |
+          pmd=$(grep -c '<violation' src/backend/target/pmd.xml 2>/dev/null || true)
+          bugs=$(grep -o '<BugInstance' src/backend/target/spotbugsXml.xml 2>/dev/null | wc -l)
+          lint=$(node -e "const r=require('./eslint-report.json');console.log(r.reduce((n,f)=>n+f.errorCount+f.warningCount,0))" 2>/dev/null || echo 0)
+          {
+            echo "## Static analysis"
+            echo "| Tool | Findings |"
+            echo "|---|---:|"
+            echo "| PMD (backend) | ${pmd:-0} |"
+            echo "| SpotBugs + FindSecBugs (backend) | ${bugs:-0} |"
+            echo "| ESLint (frontend) | ${lint:-0} |"
+            echo
+            echo "Full reports: the **static-analysis-reports** artifact of this run."
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "${pmd:-0}" -gt 0 ] || [ "${bugs:-0}" -gt 0 ] || [ "${lint:-0}" -gt 0 ]; then
+            echo "::error::Static analysis found issues: PMD ${pmd:-0}, SpotBugs ${bugs:-0}, ESLint ${lint:-0}. See the reports artifact."
+            exit 1
+          fi
+
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-analysis-reports
+          path: |
+            src/backend/target/pmd.xml
+            src/backend/target/spotbugsXml.xml
+            eslint-report.json

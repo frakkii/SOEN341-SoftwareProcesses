@@ -75,6 +75,8 @@ class ApplicationServiceTest {
                     assertThat(e.getStatus()).isEqualTo(HttpStatus.CONFLICT);
                     assertThat(e.getMessage())
                             .isEqualTo("You have already applied to this job.");
+                    // Static analysis SA-08: the database error is kept as the cause
+                    assertThat(e).hasCauseInstanceOf(DataIntegrityViolationException.class);
                 });
         verifyNoInteractions(notifications);
         assertThat(logged.list).isEmpty();   // a duplicate is normal, not an error
@@ -90,6 +92,7 @@ class ApplicationServiceTest {
                             .isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
                     assertThat(e.getMessage())
                             .isEqualTo("Your application couldn't be saved. Please try again.");
+                    assertThat(e).hasCauseInstanceOf(DataIntegrityViolationException.class);
                 });
         verifyNoInteractions(notifications);
         // The real cause is logged so the problem can be found

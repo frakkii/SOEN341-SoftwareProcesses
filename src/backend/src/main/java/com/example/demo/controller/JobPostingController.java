@@ -1,7 +1,5 @@
 package com.example.demo.controller;
-import com.example.demo.repository.EmployerUserRepository;
 import com.example.demo.repository.JobPostingRepository;
-import com.example.demo.model.EmployerUser;
 import com.example.demo.model.JobPosting;
 import com.example.demo.service.NotificationService;
 import com.example.demo.service.RecruiterService;

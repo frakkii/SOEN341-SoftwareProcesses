@@ -3,7 +3,7 @@
    social content, and posts created in the composer, likes and comments are not saved yet. */
 (function () {
   if (!window.CC) return;                       // redirecting to login
-  const { user, esc, icon, initials, store, toast, readImage, strength, api, jobView, fmtDate, colorFor } = CC;
+  const { user, esc, icon, initials, toast, readImage, strength, api, jobView, fmtDate, colorFor } = CC;
   const $ = s => document.querySelector(s);
   const feed = $('#feed');
 
