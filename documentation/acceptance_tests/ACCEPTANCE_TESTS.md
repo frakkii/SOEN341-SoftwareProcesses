@@ -727,9 +727,9 @@ Regenerate this file with `.\create-acceptance-test-issues.ps1 -Markdown`.
 
 **Then** Newest first lists the most recent postings first; closest deadline lists the soonest deadline first with postings without a deadline last; sorting keeps the current search and filters
 
-**Automated coverage:** `Pending: not built yet`
+**Automated coverage:** `ApplicationControllerTests.jobSeekerCanApplyAndGetsConfirmation, jobSeekerCanSubmitAndSaveACoverLetter, coverLetterCannotExceedTheSupportedLength; RecruiterControllerTests.recruiterSeesWhoAppliedToTheirPosting`
 
-**Result:** _Not yet run (Pass / Fail, date, tester)_
+**Result:** _Backend tests passed 2026-12-03; browser acceptance not yet run._
 
 ## #189 Cover letter with an application (Sprint 3)
 
@@ -742,14 +742,15 @@ Regenerate this file with `.\create-acceptance-test-issues.ps1 -Markdown`.
 **Given** I am logged in as a job seeker with a resume, and a recruiter has an open posting
 
 **Steps**
-1. Open the posting and write a cover letter
-2. Apply
-3. As the recruiter, open the posting's applicants and the application
-4. As another job seeker, apply without a cover letter
+1. Open the posting and attach a PDF, DOC or DOCX cover letter no larger than 5 MB
+2. Apply and open “My CVs & Cover Letters”
+3. Confirm the letter is listed for that application and can be downloaded
+4. As the recruiter, open the posting's applicants and download the attached cover letter
+5. As another job seeker, apply without a cover letter
 
-**Then** The cover letter is saved with the application and the recruiter can read it; applying without a cover letter still works
+**Then** The uploaded letter is saved only with its application and is available to the job seeker and the posting's recruiter; unsupported, oversized or mismatched files are rejected; applying without a letter still works
 
-**Automated coverage:** `Pending: not built yet`
+**Automated coverage:** `ApplicationControllerTests.jobSeekerCanUploadAndDownloadPdfCoverLetterForTheirApplication, applicationAcceptsDocxCoverLetterAndStillAllowsMultipartWithoutOne, coverLetterUploadRejectsUnsupportedAndMismatchedFiles; RecruiterControllerTests.recruiterCanDownloadTheCoverLetterAttachedToTheirApplicant`
 
 **Result:** _Not yet run (Pass / Fail, date, tester)_
 

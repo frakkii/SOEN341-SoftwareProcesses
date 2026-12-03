@@ -34,6 +34,8 @@
     }
     .filter-warning { color:#991b1b; font-weight:600; font-size:.85rem; margin:-6px 0 12px; }
     .empty-row td { text-align:center; color:var(--muted); padding:28px 14px; }
+    .cover-letter { max-width:24rem; }
+    .cover-letter p { margin:.5rem 0 0; white-space:pre-wrap; overflow-wrap:anywhere; }
     @media (max-width:900px) { .filters { grid-template-columns:1fr 1fr; } }
   </style>
 </head>
@@ -78,11 +80,12 @@
           <th>Contact</th>
           <th>Applied</th>
           <th>Status</th>
+          <th>Cover letter</th>
           <th>Resume</th>
           <th>Move to</th>
         </tr>
         </thead>
-        <tbody id="rows"><tr><td colspan="6">Loading applicants…</td></tr></tbody>
+        <tbody id="rows"><tr><td colspan="7">Loading applicants…</td></tr></tbody>
       </table>
     </div>
   </section>
@@ -154,7 +157,7 @@
     const total = applicants.length;
     if (!total) {
       document.getElementById("count").textContent = "0 applicants";
-      rowsEl.innerHTML = `<tr><td colspan="6">No one has applied to this posting yet.</td></tr>`;
+      rowsEl.innerHTML = `<tr><td colspan="7">No one has applied to this posting yet.</td></tr>`;
       return;
     }
     fillStatusFilter();
@@ -165,7 +168,7 @@
       ? (total === 1 ? "1 applicant" : `${total} applicants`)
       : `Showing ${shown.length} of ${total} applicants`;
     if (!shown.length) {
-      rowsEl.innerHTML = `<tr class="empty-row"><td colspan="6">No applicants match these filters.
+      rowsEl.innerHTML = `<tr class="empty-row"><td colspan="7">No applicants match these filters.
         <button type="button" class="btn" data-clear>Clear filters</button></td></tr>`;
       return;
     }
@@ -184,6 +187,11 @@
         <td><a href="mailto:${esc(a.email)}">${esc(a.email)}</a><small>${esc(a.phone || "")}</small></td>
         <td>${day(a.appliedAt)}<small>Updated ${day(a.updatedAt)}</small></td>
         <td><span class="status ${STATUS_CLASS[a.status] || ""}">${esc(a.status)}</span></td>
+        <td>${a.coverLetterFileName
+          ? `<a class="btn" href="/api/recruiter/applications/${a.applicationId}/cover-letter">Download ${esc(a.coverLetterFileName)}</a>`
+          : a.coverLetter
+            ? `<details class="cover-letter"><summary>Read cover letter</summary><p>${esc(a.coverLetter)}</p></details>`
+            : `<span class="final">Not provided</span>`}</td>
         <td>${a.hasResume
           ? `<a class="btn" href="/api/recruiter/applications/${a.applicationId}/resume">Download</a>`
           : `<span class="final">None</span>`}</td>
@@ -224,7 +232,7 @@
 
   async function load() {
     if (!postId || !/^\d+$/.test(postId)) {
-      rowsEl.innerHTML = `<tr><td colspan="6">This link is missing its posting number.</td></tr>`;
+      rowsEl.innerHTML = `<tr><td colspan="7">This link is missing its posting number.</td></tr>`;
       return;
     }
     try {
@@ -242,7 +250,7 @@
       applicants = list;
       render();
     } catch (error) {
-      rowsEl.innerHTML = `<tr><td colspan="6">${esc(error.message)}</td></tr>`;
+      rowsEl.innerHTML = `<tr><td colspan="7">${esc(error.message)}</td></tr>`;
     }
   }
 

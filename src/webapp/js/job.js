@@ -7,6 +7,7 @@
   const $ = s => document.querySelector(s);
   const id = new URLSearchParams(location.search).get('id');
   const btn = $('#apply-btn'), msg = $('#apply-message');
+  const coverLetter = $('#cover-letter');
 
   // Back to the search the user came from, if they came from one
   if (document.referrer.includes('/jobs.html')) $('#back').href = document.referrer;
@@ -23,6 +24,7 @@
 
   function applied(application) {
     btn.disabled = true;
+    coverLetter.disabled = true;
     btn.innerHTML = `${icon('check')}Applied`;
     show('success', `Status: <b>${esc(application.status)}</b>. <a href="applications.html">Track your applications</a>`);
   }
@@ -50,15 +52,31 @@
   }
 
   btn.addEventListener('click', async () => {
+    const file = coverLetter.files[0];
+    if (file && file.size > 5 * 1024 * 1024) {
+      show('error', 'Cover letter must be 5 MB or smaller.');
+      return;
+    }
+
     btn.disabled = true;
     msg.className = 'message hidden';
     try {
-      const data = await api('/api/applications', { method: 'POST', body: { postId: Number(id) } });
+      const body = new FormData();
+      body.append('postId', String(Number(id)));
+      if (file) body.append('coverLetter', file);
+      const data = await api('/api/applications', {
+        method: 'POST',
+        body
+      });
       applied(data.application);
       show('success', `${esc(data.message)} Status: <b>${esc(data.application.status)}</b>. <a href="applications.html">Track it here</a>`);
     } catch (err) {
       btn.disabled = false;
-      if (err.status === 409) { btn.disabled = true; btn.innerHTML = `${icon('check')}Already applied`; }
+      if (err.status === 409) {
+        btn.disabled = true;
+        coverLetter.disabled = true;
+        btn.innerHTML = `${icon('check')}Already applied`;
+      }
       const fix = /resume/i.test(err.message) ? ' <a href="resume.html">Upload your CV</a>' : '';
       show('error', esc(err.message) + fix);
     }

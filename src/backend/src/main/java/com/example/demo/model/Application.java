@@ -25,6 +25,18 @@ public class Application {
     @Column(name = "post_id")
     private Integer postId;
 
+    @Column(name = "cover_letter", length = 10000)
+    private String coverLetter;
+
+    @Column(name = "cover_letter_file_name")
+    private String coverLetterFileName;
+
+    @Column(name = "cover_letter_content_type")
+    private String coverLetterContentType;
+
+    @Column(name = "cover_letter_data")
+    private byte[] coverLetterData;
+
     // Stored as the ApplicationStatus constant name, e.g. "UNDER_REVIEW"
     private String status;
 
@@ -40,8 +52,21 @@ public class Application {
 
     // Every new application starts as Applied
     public Application(Integer personId, Integer postId) {
+        this(personId, postId, null);
+    }
+
+    public Application(Integer personId, Integer postId, String coverLetter) {
+        this(personId, postId, coverLetter, null, null, null);
+    }
+
+    public Application(Integer personId, Integer postId, String coverLetter, String coverLetterFileName,
+                       String coverLetterContentType, byte[] coverLetterData) {
         this.personId = personId;
         this.postId = postId;
+        this.coverLetter = coverLetter;
+        this.coverLetterFileName = coverLetterFileName;
+        this.coverLetterContentType = coverLetterContentType;
+        this.coverLetterData = coverLetterData;
         this.status = ApplicationStatus.APPLIED.name();
         this.appliedAt = Instant.now();
         this.updatedAt = this.appliedAt;
@@ -57,6 +82,26 @@ public class Application {
 
     public Integer getPostId() {
         return postId;
+    }
+
+    public String getCoverLetter() {
+        return coverLetter;
+    }
+
+    public String getCoverLetterFileName() {
+        return coverLetterFileName;
+    }
+
+    public String getCoverLetterContentType() {
+        return coverLetterContentType;
+    }
+
+    public byte[] getCoverLetterData() {
+        return coverLetterData;
+    }
+
+    public boolean hasCoverLetterFile() {
+        return coverLetterData != null;
     }
 
     public ApplicationStatus getStatus() {
