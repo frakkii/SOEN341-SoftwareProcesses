@@ -226,42 +226,43 @@
                     });
                     row.append(button);
                 }
-
-                async function loadCoverLetters() {
-                    const list = document.getElementById("cover-letter-list");
-                    try {
-                        const applications = await CC.api("/api/applications");
-                        const withLetters = applications.filter(application => application.coverLetterFileName);
-                        list.replaceChildren();
-                        if (!withLetters.length) {
-                            list.textContent = "No cover letters attached yet. Choose a job and upload one when you apply.";
-                            return;
-                        }
-                        for (const application of withLetters) {
-                            const row = document.createElement("div");
-                            row.className = "current";
-                            const title = document.createElement("div");
-                            title.className = "file-name";
-                            title.textContent = application.jobTitle || "Job application";
-                            const details = document.createElement("div");
-                            details.className = "details";
-                            details.textContent = application.companyName
-                                ? application.companyName + " · " + application.coverLetterFileName
-                                : application.coverLetterFileName;
-                            const download = document.createElement("a");
-                            download.className = "btn small";
-                            download.href = "/api/applications/" + application.id + "/cover-letter";
-                            download.textContent = "Download cover letter";
-                            row.append(title, details, download);
-                            list.append(row);
-                        }
-                    } catch (error) {
-                        list.textContent = error.message;
-                    }
-                }
                 list.append(row);
             }
         } catch (err) { status.textContent = err.message; }
+    }
+
+    // Cover letters are attached per application, so list the applications that have one
+    async function loadCoverLetters() {
+        const list = document.getElementById("cover-letter-list");
+        try {
+            const applications = await CC.api("/api/applications");
+            const withLetters = applications.filter(application => application.coverLetterFileName);
+            list.replaceChildren();
+            if (!withLetters.length) {
+                list.textContent = "No cover letters attached yet. Choose a job and upload one when you apply.";
+                return;
+            }
+            for (const application of withLetters) {
+                const row = document.createElement("div");
+                row.className = "current";
+                const title = document.createElement("div");
+                title.className = "file-name";
+                title.textContent = application.jobTitle || "Job application";
+                const details = document.createElement("div");
+                details.className = "details";
+                details.textContent = application.companyName
+                    ? application.companyName + " · " + application.coverLetterFileName
+                    : application.coverLetterFileName;
+                const download = document.createElement("a");
+                download.className = "btn small";
+                download.href = "/api/applications/" + application.id + "/cover-letter";
+                download.textContent = "Download cover letter";
+                row.append(title, details, download);
+                list.append(row);
+            }
+        } catch (error) {
+            list.textContent = error.message;
+        }
     }
 
     const esc = CC.esc;
