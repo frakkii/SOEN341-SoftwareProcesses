@@ -1,21 +1,31 @@
 /*  home feed.
-   Job cards come from GET /api/jobs (the newest open postings). POSTS below is sample
-   social content, and posts created in the composer, likes and comments are not saved yet. */
+   Job cards come from GET /api/jobs (the newest open postings) and posts from GET /api/posts
+   (saved in the database, newest first). Posts made in the composer are saved with POST /api/posts
+   and can be deleted by their author. Likes and comments are not saved yet. */
 (function () {
   if (!window.CC) return;                       // redirecting to login
   const { user, esc, icon, initials, toast, readImage, strength, api, jobView, fmtDate, colorFor } = CC;
   const $ = s => document.querySelector(s);
   const feed = $('#feed');
 
-  const POSTS = [
-    { id: 2, kind: 'post', who: 'Sofia Marchetti', role: 'Talent partner at Lumen Labs', av: 'c2', ago: '3h',
-      text: 'Three things that make a junior application stand out:\n1. A project you can demo in two minutes.\n2. A CV that fits on one page.\n3. A short note on why this team.',
-      likes: 112, comments: 18 },
-    { id: 4, kind: 'post', who: 'Dev Patel', role: 'Computer science student', av: 'c1', ago: '8h',
-      text: 'I just accepted my first co-op offer! Huge thanks to everyone who reviewed my CV and ran mock interviews with me. Paying it forward this Friday:',
-      event: { title: 'Free CV review night', when: 'Friday, 6 PM, online' }, likes: 341, comments: 57 }
-  ];
   const MAX_JOBS = 6;
+
+  // "Just now", "5m", "3h", "2d", then the date
+  function ago(iso) {
+    const mins = Math.floor((Date.now() - new Date(iso).getTime()) / 60000);
+    if (!(mins >= 1)) return 'Just now';
+    if (mins < 60) return mins + 'm ago';
+    if (mins < 60 * 24) return Math.floor(mins / 60) + 'h ago';
+    if (mins < 60 * 24 * 7) return Math.floor(mins / (60 * 24)) + 'd ago';
+    return fmtDate(iso);
+  }
+
+  // A GET /api/posts item in the shape render() uses
+  function feedPost(p) {
+    const av = 'c' + (1 + [...p.authorName].reduce((n, c) => n + c.charCodeAt(0), 0) % 4);
+    return { id: 'p' + p.id, dbId: p.id, kind: 'post', me: p.mine, who: p.authorName, role: p.authorHeadline, av,
+      ago: ago(p.createdAt), text: p.text, img: p.image, lead: p.jobLead, event: p.event, likes: 0, comments: 0 };
+  }
 
   // A GET /api/jobs result in the shape render() uses
   function feedJob(raw) {
@@ -35,14 +45,14 @@
       ? `<div class="logo" aria-hidden="true">${esc(it.co[0])}</div>
          <div class="who"><h3>${esc(it.title)}</h3><small>${esc(it.co)}, ${esc(it.sub)}</small></div>`
       : `<span class="av ${it.me ? '' : esc(it.av || 'c1')}" ${it.me ? 'data-me' : ''}>${it.me ? '' : esc(initials(it.who))}</span>
-         <div class="who"><span class="name">${esc(it.who)}</span>${it.lead ? '<span class="badge">Job lead</span>' : ''}<small>${esc(it.role)}, ${esc(it.ago === 'Just now' ? it.ago : it.ago + ' ago')}</small></div>`;
+         <div class="who"><span class="name">${esc(it.who)}</span>${it.lead ? '<span class="badge">Job lead</span>' : ''}<small>${esc(it.role)}, ${esc(it.ago)}</small></div>`;
     const chips = isJob ? `<div class="chips">
         <span class="chip">${icon('pin')}${esc(it.loc)}</span>${it.type ? `<span class="chip">${icon('briefcase')}${esc(it.type)}</span>` : ''}
         ${it.pay ? `<span class="chip pay">${icon('cash')}${esc(it.pay)}</span>` : ''}</div>` : '';
     const tags = isJob ? `<div class="tags">${it.tags.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : '';
     const event = it.event ? `<div class="event">${icon('calendar')}<div><b>${esc(it.event.title)}</b><small>${esc(it.event.when)}</small></div></div>` : '';
-    const img = it.img ? `<img class="p-img" src="${it.img}" alt="Photo attached to the post">` : '';
-    return `<article class="card post ${isJob ? 'job' : ''}" id="post-${esc(it.id)}" data-kind="${it.kind}"${isJob ? ` data-post-id="${esc(it.postId)}"` : ''}
+    const img = it.img ? `<img class="p-img" src="${esc(it.img)}" alt="Photo attached to the post">` : '';
+    return `<article class="card post ${isJob ? 'job' : ''}" id="post-${esc(it.id)}" data-kind="${it.kind}"${isJob ? ` data-post-id="${esc(it.postId)}"` : ''}${it.dbId ? ` data-db-id="${esc(it.dbId)}"` : ''}
         style="${isJob ? `--c1:${it.c[0]};--c2:${it.c[1]}` : ''}">
       <div class="p-top">${head}</div>
       ${chips}<p class="p-body">${esc(it.text)}</p>${tags}${event}${img}
@@ -52,6 +62,7 @@
         ${actBtn('like', 'thumb', 'Like')}${actBtn('comment', 'comment', 'Comment')}${actBtn('share', 'share', 'Share')}
         ${isJob ? window.CCSavedJobs.button(it.postId) : ''}
         ${isJob ? `<button type="button" class="btn primary apply" data-act="apply">${icon('send')}Apply</button>` : ''}
+        ${it.me && it.dbId ? actBtn('delete', 'x', 'Delete') : ''}
       </div>
       <div class="cm-box hidden">
         <form class="cm-form"><input name="c" maxlength="400" placeholder="Write a comment" aria-label="Write a comment" autocomplete="off">
@@ -60,19 +71,27 @@
     </article>`;
   }
 
-  feed.innerHTML = POSTS.map(render).join('');
-
-  // Real jobs first, with the sample posts between them
-  api('/api/jobs').then(jobs => {
-    const items = jobs.slice(0, MAX_JOBS).map(feedJob);
-    const mixed = items.flatMap((job, i) => POSTS[i] ? [job, POSTS[i]] : [job]).concat(POSTS.slice(items.length));
+  // Jobs and posts load together; the feed alternates them (job, post, job, post...)
+  Promise.allSettled([api('/api/jobs'), api('/api/posts')]).then(([jobsRes, postsRes]) => {
+    const jobs = jobsRes.status === 'fulfilled' ? jobsRes.value : [];
+    const jobItems = jobs.slice(0, MAX_JOBS).map(feedJob);
+    const postItems = postsRes.status === 'fulfilled' ? postsRes.value.map(feedPost) : [];
+    const mixed = [];
+    for (let i = 0; i < Math.max(jobItems.length, postItems.length); i++) {
+      if (jobItems[i]) mixed.push(jobItems[i]);
+      if (postItems[i]) mixed.push(postItems[i]);
+    }
     feed.innerHTML = mixed.map(render).join('');
-    if (!items.length) feed.insertAdjacentHTML('afterbegin', '<p class="card empty">No open jobs right now. <a href="jobs.html">Search all postings</a></p>');
+    if (postsRes.status === 'rejected') {
+      feed.insertAdjacentHTML('afterbegin', '<p class="card empty">Posts could not be loaded. Please refresh the page.</p>');
+    }
+    if (jobsRes.status === 'rejected') {
+      feed.insertAdjacentHTML('afterbegin', '<p class="card empty">Job listings could not be loaded. <a href="jobs.html">Try the job search</a></p>');
+    } else if (!jobItems.length) {
+      feed.insertAdjacentHTML('afterbegin', '<p class="card empty">No open jobs right now. <a href="jobs.html">Search all postings</a></p>');
+    }
     paintCompanies(jobs);
     CC.applyAvatars();
-  }).catch(() => {
-    feed.insertAdjacentHTML('afterbegin', '<p class="card empty">Job listings could not be loaded. <a href="jobs.html">Try the job search</a></p>');
-    paintCompanies([]);
   });
 
   // ---- left + right rails ----
@@ -137,6 +156,12 @@
         .then(() => toast('Link copied.'), () => toast('Copy this link: ' + link));
     } else if (act === 'apply') {
       location.href = 'job.html?id=' + encodeURIComponent(post.dataset.postId);
+    } else if (act === 'delete') {
+      if (!confirm('Delete this post? This can\'t be undone.')) return;
+      b.disabled = true;
+      api('/api/posts/' + encodeURIComponent(post.dataset.dbId), { method: 'DELETE' })
+        .then(() => { post.remove(); toast('Post deleted.'); })
+        .catch(err => { b.disabled = false; toast(err.message); });
     }
   });
   feed.addEventListener('submit', e => {
@@ -177,13 +202,17 @@
     } catch (err) { toast(err.message); }
   };
   preview.onclick = e => { if (e.target.closest('button')) { photo = null; preview.classList.add('hidden'); preview.innerHTML = ''; $('#post-photo').value = ''; } };
-  $('#composer').addEventListener('submit', e => {
+  $('#composer').addEventListener('submit', async e => {
     e.preventDefault();
     const text = ta.value.trim(); if (!text) return;
-    feed.insertAdjacentHTML('afterbegin', render({
-      id: 'new' + Date.now(), kind: 'post', me: true, who: user, role: profile.headline || 'Job seeker',
-      ago: 'Just now', text, img: photo, lead, likes: 0, comments: 0
-    }));
+    postBtn.disabled = true;
+    let saved;
+    try {
+      saved = await api('/api/posts', { method: 'POST', body: { text, image: photo, jobLead: lead } });
+    } catch (err) {
+      toast(err.message); sync(); return;
+    }
+    feed.insertAdjacentHTML('afterbegin', render(feedPost(saved)));
     document.querySelector('#filters [data-f=all]').click();
     CC.applyAvatars();
     ta.value = ''; ta.style.height = ''; sync();
