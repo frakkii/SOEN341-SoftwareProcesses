@@ -99,7 +99,7 @@
     ['t1', 'search', 'Find jobs', 'Search open postings', 'jobs.html'],
     ['t2', 'doc', 'My CVs', 'Manage your resumes', 'resume.html'],
     ['t3', 'chart', 'Applications', 'Track your status', 'applications.html'],
-    ['t4', 'star', 'Favourites', 'Coming soon', null, 'Favourites']
+    ['t4', 'star', 'Favourites', 'Your saved jobs', 'favourites.html']
   ];
   $('#tiles').innerHTML = TILES.map(([cls, ic, t, s, href, soon]) => href
     ? `<a class="tile ${cls}" href="${href}">${icon(ic)}<span><b>${t}</b><small>${s}</small></span></a>`

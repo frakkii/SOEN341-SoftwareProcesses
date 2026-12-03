@@ -3,7 +3,7 @@
 (function () {
   if (!window.CC) return;
 
-  const { api, esc, icon, jobView, fmtDate, colorFor, toast } = CC;
+  const { api, esc, icon, jobView, fmtDate, colorFor } = CC;
   const Logic = window.CCFavouritesLogic;
   const $ = id => document.getElementById(id);
   const results = $('favourites-results');
@@ -11,18 +11,6 @@
   const empty = $('favourites-empty');
   const error = $('favourites-error');
   const count = $('favourites-count');
-
-  // Keep the shared My Tools item usable on this page even if an older branch version
-  // accidentally put its active class into the href attribute.
-  const navLink = document.querySelector('.dd-panel a[href^="favourites.html"]');
-  if (navLink) {
-    navLink.setAttribute('href', 'favourites.html');
-    navLink.classList.add('active');
-    navLink.closest('.dd')?.classList.add('active');
-    [...navLink.parentNode.childNodes].forEach(node => {
-      if (node.nodeType === Node.TEXT_NODE && node.textContent.includes('modified tab for fav posts')) node.remove();
-    });
-  }
 
   function jobCard(raw) {
     const job = jobView(raw);
@@ -95,7 +83,8 @@
 
   // savedJobs.js owns the API mutation and shared button state. It emits this event only
   // after a successful save/unsave, so the matching card can be removed safely here.
-  document.addEventListener('cc:saved-job-changed', event => {
+  // It dispatches on window, and window events never reach document listeners.
+  window.addEventListener('cc:saved-job-changed', event => {
     const detail = event.detail || {};
     if (detail.saved !== false) return;
     results.querySelector(`[data-favourite-id="${CSS.escape(String(detail.postId))}"]`)?.remove();
