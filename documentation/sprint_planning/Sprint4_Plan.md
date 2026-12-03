@@ -12,17 +12,17 @@ We plan Sprint 4 the same way as Sprint 3 (as the Sprint 4 guidelines ask): each
 
 ## Team
 
-Responsibilities are to be agreed at the Sprint 4 planning meeting. The table lists only the Sprint 4 work already on GitHub as of 2026-12-03.
+Responsibilities were agreed at the Sprint 4 planning meeting, Meeting 5 on 2026-11-26 ([minutes](../../minutes/2026-11-26_meeting5_sprint4-planning.md)). "On GitHub" is what is merged or open as of 2026-12-03.
 
-| Name | GitHub | Sprint 4 responsibilities |
-|---|---|---|
-| Maria-Francesca Staicu | frakkii | Recruiter dashboard (feature 4, story #191, PR #209); AI job matching (feature 6, PR #211); static analysis in CI (PR #212, merged 2026-12-03); Sprint 4 plan, AI feature validation document, contribution log |
-| Audrey Prevost | MothMother | _to be agreed_ (branch `audrey_sprint4` exists, no commits of its own yet) |
-| Donald Champ | dchamp214 | _to be agreed_ |
-| Shanza Riasat | Shanza687 | Real-time job seeker notifications: PR #205 (merged 2026-12-01) |
-| Mario Habib | MarioHabib33 | _to be agreed_ |
-| Hirushi Rathnayaka | hirurathnayaka77 | Notification category preferences (#206) and application stage durations (#207): PR #208 (open) |
-| Dani Tannir | datannir-bit | Authentication, profile and resume improvements (feature 1): PR #213 (merged 2026-12-03) |
+| Name | GitHub | Assigned at Meeting 5 | On GitHub |
+|---|---|---|---|
+| Maria-Francesca Staicu | frakkii | User story, recruiter dashboard and job posting management (feature 4), frontend and backend | Recruiter dashboard (story #191, PR #209); also AI job matching (feature 6, story #215, PR #211), static analysis in CI (PR #212), Sprint 4 plan, AI feature validation document, contribution log |
+| Audrey Prevost | MothMother | User story, database and frontend of the AI-enhanced features (feature 6) | Nothing yet |
+| Donald Champ | dchamp214 | User story, backend of the AI-enhanced features (feature 6) | Nothing yet |
+| Shanza Riasat | Shanza687 | User story, job application submission and tracking (feature 3), frontend and backend; cover letter story #189 | Real-time job seeker notifications: PR #205 (merged 2026-12-01) |
+| Mario Habib | MarioHabib33 | User story, job search and listings (feature 2), frontend and backend; sort postings story #190 | Nothing yet |
+| Hirushi Rathnayaka | hirurathnayaka77 | User story, notifications and analytics (feature 5), backend and frontend; activity metrics story #193 | Notification category preferences (#206) and application stage durations (#207): PR #208 (open) |
+| Dani Tannir | datannir-bit | User story, user authentication and profile management (feature 1), backend and maybe frontend | Authentication, profile and resume improvements: PR #213 (merged 2026-12-03) |
 
 ## Features
 
@@ -87,7 +87,7 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 | Code review on all Sprint 4 features, by someone other than the author (5.2) | Partly. Pull requests are used, but several Sprint 3 ones and the Sprint 4 PRs #205, #209, #210 and #211 were merged without a review, and `main` is still unprotected (2026-12-03) | Turn on branch protection for `main` (1 approving review, CI must pass). Reviews cover correctness, maintainability, security, performance, tests and docs |
 | Repository organization (5.1) | Mostly done: `src/backend`, `src/webapp`, tests next to each, `documentation/`, `minutes/`, `AI_logs/`, `.github/workflows/`, `submissions/` | Remaining: move the `AI_logs/Audrey` files into `SprintN/` folders like everyone else (Shanza's were moved on 2026-12-01); rename `documentation/Sprint1_MemberContribution` to `.md`; move `src/backend/demo-data/*.sql` to a `scripts/` folder; remove the empty `backup_UserStories/`. A repository map is now in the README (Repository layout) |
 | AI feature validation (5.4) | Both features documented in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md), validated in demo mode | Run both features with a real API key once and record the results there |
-| Meeting minutes | No Sprint 4 meeting recorded yet | Record each Sprint 4 meeting with [TEMPLATE.md](../../minutes/TEMPLATE.md) |
+| Meeting minutes | Sprint 4 planning recorded: [Meeting 5, 2026-11-26](../../minutes/2026-11-26_meeting5_sprint4-planning.md) (note taker still to fill in) | Record any further Sprint 4 meeting with [TEMPLATE.md](../../minutes/TEMPLATE.md) |
 | Contribution and AI logs | Started: [Sprint4_MemberContribution.md](../Sprint4_MemberContribution.md) | Each member fills in their section and adds `AI_logs/<name>/Sprint4/` with a Sprint 4 PDF report |
 
 ## Acceptance tests
@@ -117,7 +117,7 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 
 ## Before the sprint ends
 
-- [ ] Sprint 4 planning meeting: assign the open work above, record the minutes in `minutes/`
+- [x] Sprint 4 planning meeting (Meeting 5, 2026-11-26): work assigned, minutes in `minutes/2026-11-26_meeting5_sprint4-planning.md`
 - [ ] Get TA approval for any new or changed team-proposed feature
 - [ ] Create issues for the _new_ tasks and AT-34 to AT-37, link them to their stories, and add them to the board (AT-38 done: #216 under story #215)
 - [x] Merge the recruiter dashboard (PR #209) and real-time notifications (PR #205), 2026-12-01, both without reviews
