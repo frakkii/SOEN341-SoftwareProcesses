@@ -113,6 +113,7 @@ Recruiters land on **Home** (`recruiterhome.html`), which summarizes their hirin
 - Restart the app after any change, including frontend edits, since the pages are copied into the app when it starts.
 - Run the tests with `./mvnw test` from `src/backend` (`.\mvnw test` on Windows). They use a temporary in-memory database, so they don't need the password and never touch Supabase.
 - Run the frontend unit tests from the repository root with `node --test src/webapp/tests/` (needs Node 20+). Page logic that is worth testing goes in its own file in `src/webapp/js/` with no DOM code, like `recruiterDashboard.js`.
+- Static analysis runs in CI and fails on any finding. Check before pushing: `mvn compile pmd:check spotbugs:check` from `src/backend`, and `npm ci` (once) then `npm run lint` from the root. Rules, reports and why some rules are off: [documentation/static_analysis/](documentation/static_analysis/README.md).
 
 ### Repository layout
 | Folder | Contents |

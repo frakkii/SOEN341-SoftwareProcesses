@@ -32,7 +32,7 @@ final class ResumeContentReader {
         }
 
         if (name.endsWith(".pdf")) {
-            if (!new String(data, 0, Math.min(5, data.length), StandardCharsets.US_ASCII).equals("%PDF-")) {
+            if (!"%PDF-".equals(new String(data, 0, Math.min(5, data.length), StandardCharsets.US_ASCII))) {
                 throw unreadable();
             }
             return ResumeContent.ofPdf(resume.getFileName(), data);
@@ -42,7 +42,7 @@ final class ResumeContentReader {
             try {
                 text = DocxText.extract(data);
             } catch (DocxText.UnreadableDocxException e) {
-                throw unreadable();
+                throw unreadable(e);
             }
             if (text.isBlank()) {
                 throw new ApplicationException(UNPROCESSABLE,
@@ -59,7 +59,11 @@ final class ResumeContentReader {
     }
 
     private static ApplicationException unreadable() {
+        return unreadable(null);
+    }
+
+    private static ApplicationException unreadable(Throwable cause) {
         return new ApplicationException(UNPROCESSABLE,
-                "We couldn't read your resume file. Save it again as a PDF or DOCX, upload it, then try again.");
+                "We couldn't read your resume file. Save it again as a PDF or DOCX, upload it, then try again.", cause);
     }
 }

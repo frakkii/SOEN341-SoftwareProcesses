@@ -66,9 +66,7 @@ final class JobKeywords {
     // Whole-word match ignoring case; text must already be lower case
     static boolean contains(String lowerText, String keyword) {
         String k = keyword.strip().toLowerCase(Locale.ROOT);
-        if (k.isEmpty()) {
-            return false;
-        }
-        return Pattern.compile("(?<!" + EDGE + ")" + Pattern.quote(k) + "(?!" + EDGE + ")").matcher(lowerText).find();
+        return !k.isEmpty()
+                && Pattern.compile("(?<!" + EDGE + ")" + Pattern.quote(k) + "(?!" + EDGE + ")").matcher(lowerText).find();
     }
 }

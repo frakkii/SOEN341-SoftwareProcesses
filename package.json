@@ -1,0 +1,14 @@
+{
+  "name": "careerconnect-webapp-tools",
+  "private": true,
+  "description": "Frontend tooling only (the app itself is served by Spring Boot): unit tests and ESLint for src/webapp",
+  "scripts": {
+    "test": "node --test src/webapp/tests/",
+    "lint": "eslint src/webapp/js src/webapp/tests"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.0",
+    "eslint": "^9.39.0",
+    "globals": "^17.15.0"
+  }
+}

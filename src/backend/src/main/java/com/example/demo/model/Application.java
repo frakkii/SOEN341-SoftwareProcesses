@@ -35,6 +35,7 @@ public class Application {
     private Instant updatedAt;
 
     protected Application() {
+        // Only for JPA, which creates entities through a no-argument constructor
     }
 
     // Every new application starts as Applied

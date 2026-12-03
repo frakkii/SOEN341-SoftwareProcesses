@@ -102,7 +102,9 @@ public final class DocxWriter {
                 pPr = "<w:spacing w:after=\"40\"/><w:ind w:left=\"360\" w:hanging=\"240\"/>";
                 text = "•\t" + text;
             }
-            case NOTE -> rPr = "<w:i/><w:color w:val=\"6B7280\"/><w:sz w:val=\"18\"/><w:szCs w:val=\"18\"/>";
+            case NOTE -> {
+                rPr = "<w:i/><w:color w:val=\"6B7280\"/><w:sz w:val=\"18\"/><w:szCs w:val=\"18\"/>";
+            }
             case TEXT -> { }
         }
 

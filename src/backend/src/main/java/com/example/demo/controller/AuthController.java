@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -53,7 +54,7 @@ public class AuthController {
 
         String role = request.role() == null ? JOB_SEEKER : request.role();
 
-        if (!role.equals(JOB_SEEKER) && !role.equals(RECRUITER)) {
+        if (!JOB_SEEKER.equals(role) && !RECRUITER.equals(role)) {
             return badRequest("Role must be Job Seeker or Recruiter");
         }
 
@@ -69,7 +70,7 @@ public class AuthController {
                 new Field("Country", request.country(), 50),
                 new Field("Postal/ZIP code", request.postalCodeZip(), 15)
         ));
-        if (role.equals(RECRUITER)) {
+        if (RECRUITER.equals(role)) {
             fields.add(new Field("Company name", request.companyName(), 255));
         }
 
@@ -82,7 +83,7 @@ public class AuthController {
             return badRequest("Missing required fields: " + String.join(", ", missing));
         }
 
-        String email = request.email().toLowerCase().trim();
+        String email = request.email().toLowerCase(Locale.ROOT).trim();
 
         if (!EMAIL_PATTERN.matcher(email).matches()) {
             return badRequest("Email address is not valid");
@@ -111,7 +112,7 @@ public class AuthController {
 
         // The unique constraint on email also covers concurrent registrations
         try {
-            if (role.equals(RECRUITER)) {
+            if (RECRUITER.equals(role)) {
                 employerUsers.saveAndFlush(new EmployerUser(
                         email,
                         request.name().trim(),
@@ -158,7 +159,7 @@ public class AuthController {
             return badRequest("Email and password are required");
         }
 
-        String email = request.email().toLowerCase().trim();
+        String email = request.email().toLowerCase(Locale.ROOT).trim();
 
         Optional<PersonUser> person = personUsers.findByEmailIgnoreCase(email);
         if (person.isPresent()) {

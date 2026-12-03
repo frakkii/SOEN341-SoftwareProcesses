@@ -14,6 +14,7 @@ import com.anthropic.models.messages.MessageCreateParams;
 import com.anthropic.models.messages.StopReason;
 import com.anthropic.models.messages.StructuredMessage;
 import com.anthropic.models.messages.StructuredMessageCreateParams;
+import com.anthropic.models.messages.StructuredTextBlock;
 import com.anthropic.models.messages.TextBlockParam;
 import com.example.demo.exception.ApplicationException;
 import com.example.demo.service.ResumeAdvisor.ResumeContent;
@@ -85,16 +86,16 @@ final class ClaudeCalls {
             response = client.messages().create(params);
         } catch (UnauthorizedException e) {
             log.error("Claude API rejected the API key", e);
-            throw unavailable(wording.feature() + " isn't set up correctly right now. Please tell the CareerConnect team.");
+            throw unavailable(wording.feature() + " isn't set up correctly right now. Please tell the CareerConnect team.", e);
         } catch (RateLimitException e) {
             log.warn("Claude API rate limit reached", e);
-            throw unavailable(wording.feature() + " is busy right now. Please try again in a minute.");
+            throw unavailable(wording.feature() + " is busy right now. Please try again in a minute.", e);
         } catch (AnthropicServiceException e) {
             log.error("Claude API returned an error ({})", e.statusCode(), e);
-            throw unavailable("The AI couldn't " + wording.action() + " right now. Please try again later.");
+            throw unavailable("The AI couldn't " + wording.action() + " right now. Please try again later.", e);
         } catch (AnthropicIoException e) {
             log.error("Could not reach the Claude API", e);
-            throw unavailable("The AI couldn't be reached right now. Please try again later.");
+            throw unavailable("The AI couldn't be reached right now. Please try again later.", e);
         }
 
         if (response.stopReason().filter(StopReason.REFUSAL::equals).isPresent()) {
@@ -106,16 +107,20 @@ final class ClaudeCalls {
         try {
             return response.content().stream()
                     .flatMap(block -> block.text().stream())
-                    .map(typed -> typed.text())
+                    .map(StructuredTextBlock::text)
                     .findFirst()
                     .orElseThrow(() -> unavailable("The AI didn't return an answer. Please try again."));
         } catch (AnthropicInvalidDataException e) {
             log.error("Claude API reply did not match the expected format", e);
-            throw unavailable("The AI's answer came back in an unexpected format. Please try again.");
+            throw unavailable("The AI's answer came back in an unexpected format. Please try again.", e);
         }
     }
 
     static ApplicationException unavailable(String message) {
         return new ApplicationException(HttpStatus.SERVICE_UNAVAILABLE, message);
+    }
+
+    static ApplicationException unavailable(String message, Throwable cause) {
+        return new ApplicationException(HttpStatus.SERVICE_UNAVAILABLE, message, cause);
     }
 }

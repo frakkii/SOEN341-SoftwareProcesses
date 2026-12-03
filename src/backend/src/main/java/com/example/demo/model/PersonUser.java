@@ -42,6 +42,7 @@ public class PersonUser {
     private String skills;
 
     protected PersonUser() {
+        // Only for JPA, which creates entities through a no-argument constructor
     }
 
     public PersonUser(String email, String name, String surname, String country, String provinceState,
