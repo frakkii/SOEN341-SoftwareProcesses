@@ -2,7 +2,7 @@
 
 - **Date / time:** 2026-11-26, 5:00 PM
 - **Location:** Discord
-- **Note taker:** _[...]_
+- **Note taker:** Shanza
 - **Attendees:** Dani, Mario, Francesca, Audrey, Shanza, Donald, Hiru
 - **Absent:** none
 
