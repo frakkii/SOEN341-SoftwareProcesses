@@ -62,8 +62,4 @@ public class ClaudeResumeAdvisor implements ResumeAdvisor {
                         ClaudeCalls.text("Please go through my resume line by line and suggest improvements.")),
                 ResumeOptimization.class, 32000L, WORDING);
     }
-
-    private static ApplicationException unavailable(String message, Throwable cause) {
-        return new ApplicationException(HttpStatus.SERVICE_UNAVAILABLE, message, cause);
-    }
 }
