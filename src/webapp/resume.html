@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CareerConnect - My Resume</title>
+    <title>CareerConnect - My CVs &amp; Cover Letters</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -96,7 +96,9 @@
             </section>
             <section class="card pad">
                 <h2 class="side-title">Cover letters</h2>
-                <p class="muted">Write one letter per role and attach it to an application. This is coming soon.</p>
+                <p class="muted">Attach a PDF, DOC or DOCX cover letter while applying. Each letter is saved with that application.</p>
+                <p><a class="btn" href="jobs.html">Find jobs</a></p>
+                <div id="cover-letter-list" aria-live="polite">Loading your cover letters…</div>
             </section>
         </div>
     </div>
@@ -223,6 +225,39 @@
                         finally { list.querySelectorAll("button").forEach(b => b.disabled = false); }
                     });
                     row.append(button);
+                }
+
+                async function loadCoverLetters() {
+                    const list = document.getElementById("cover-letter-list");
+                    try {
+                        const applications = await CC.api("/api/applications");
+                        const withLetters = applications.filter(application => application.coverLetterFileName);
+                        list.replaceChildren();
+                        if (!withLetters.length) {
+                            list.textContent = "No cover letters attached yet. Choose a job and upload one when you apply.";
+                            return;
+                        }
+                        for (const application of withLetters) {
+                            const row = document.createElement("div");
+                            row.className = "current";
+                            const title = document.createElement("div");
+                            title.className = "file-name";
+                            title.textContent = application.jobTitle || "Job application";
+                            const details = document.createElement("div");
+                            details.className = "details";
+                            details.textContent = application.companyName
+                                ? application.companyName + " · " + application.coverLetterFileName
+                                : application.coverLetterFileName;
+                            const download = document.createElement("a");
+                            download.className = "btn small";
+                            download.href = "/api/applications/" + application.id + "/cover-letter";
+                            download.textContent = "Download cover letter";
+                            row.append(title, details, download);
+                            list.append(row);
+                        }
+                    } catch (error) {
+                        list.textContent = error.message;
+                    }
                 }
                 list.append(row);
             }
@@ -539,6 +574,7 @@
     }
 
     loadResume();
+    loadCoverLetters();
 </script>
 </body>
 </html>

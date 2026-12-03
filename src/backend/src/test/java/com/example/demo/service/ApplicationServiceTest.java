@@ -98,7 +98,8 @@ class ApplicationServiceTest {
         // The real cause is logged so the problem can be found
         assertThat(logged.list).singleElement().satisfies(event -> {
             assertThat(event.getLevel()).isEqualTo(Level.ERROR);
-            assertThat(event.getFormattedMessage()).isEqualTo("Could not save application of person 7 to posting 42");
+            assertThat(event.getFormattedMessage())
+                    .isEqualTo("Could not save an application because of a database error.");
             assertThat(event.getThrowableProxy().getClassName())
                     .isEqualTo(DataIntegrityViolationException.class.getName());
         });

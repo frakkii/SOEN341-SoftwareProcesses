@@ -4,6 +4,7 @@ import com.example.demo.dto.ApplicantResponse;
 import com.example.demo.dto.PostingUpdateRequest;
 import com.example.demo.dto.RecruiterDashboardResponse;
 import com.example.demo.exception.ApplicationException;
+import com.example.demo.model.Application;
 import com.example.demo.model.JobPosting;
 import com.example.demo.model.Resume;
 import com.example.demo.service.RecruiterDashboardService;
@@ -102,6 +103,18 @@ public class RecruiterController {
                         .build()
                         .toString())
                 .body(resume.getData());
+    }
+
+    @GetMapping("/applications/{applicationId}/cover-letter")
+    public ResponseEntity<byte[]> downloadCoverLetter(@PathVariable Long applicationId, HttpSession session) {
+        Application application = recruiterService.getApplicantCoverLetter(recruiterId(session), applicationId);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(application.getCoverLetterContentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(application.getCoverLetterFileName(), StandardCharsets.UTF_8)
+                        .build()
+                        .toString())
+                .body(application.getCoverLetterData());
     }
 
     // The logged-in recruiter's id; 401 if nobody is logged in, 403 if it's a job seeker

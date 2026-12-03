@@ -2,13 +2,20 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.ApplicationRequest;
 import com.example.demo.dto.ApplicationResponse;
+import com.example.demo.dto.UploadedDocument;
 import com.example.demo.exception.ApplicationException;
+import com.example.demo.model.Application;
 import com.example.demo.service.ApplicationService;
 import jakarta.servlet.http.HttpSession;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -32,12 +39,41 @@ public class ApplicationController {
         Integer personId = jobSeekerId(session, "Only job seekers can apply for jobs.");
 
         ApplicationResponse application = applicationService.submitApplication(
-                personId, request == null ? null : request.postId());
+                personId,
+                request == null ? null : request.postId(),
+                request == null ? null : request.coverLetter());
 
+        return created(application);
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<?> submitApplicationWithCoverLetter(
+            @RequestParam(value = "postId", required = false) Integer postId,
+            @RequestParam(value = "coverLetter", required = false) MultipartFile coverLetter,
+            HttpSession session) {
+        Integer personId = jobSeekerId(session, "Only job seekers can apply for jobs.");
+        UploadedDocument document = coverLetter == null ? null
+                : UploadedDocumentValidator.validate(coverLetter, "Cover letter");
+        return created(applicationService.submitApplicationWithCoverLetterFile(personId, postId, document));
+    }
+
+    @GetMapping("/{id}/cover-letter")
+    public ResponseEntity<byte[]> downloadCoverLetter(@PathVariable Long id, HttpSession session) {
+        Integer personId = jobSeekerId(session, "Only job seekers have applications.");
+        Application application = applicationService.getApplicationCoverLetter(personId, id);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType(application.getCoverLetterContentType()))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
+                        .filename(application.getCoverLetterFileName(), StandardCharsets.UTF_8)
+                        .build()
+                        .toString())
+                .body(application.getCoverLetterData());
+    }
+
+    private static ResponseEntity<?> created(ApplicationResponse application) {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "message", "Application submitted successfully.",
-                "application", application
-        ));
+                "application", application));
     }
 
     @GetMapping

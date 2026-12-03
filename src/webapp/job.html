@@ -40,6 +40,14 @@
             <p class="deadline" id="j-deadline"></p>
             <p class="muted" style="font-size:.9rem">Your CV on file is sent with your application. <a href="resume.html">Manage CVs</a></p>
             <div id="save-job-control"></div>
+            <div class="field">
+                <label for="cover-letter">Cover letter <span class="muted">(optional)</span></label>
+                <input type="file" id="cover-letter" accept=".pdf,.doc,.docx"
+                       aria-describedby="cover-letter-help">
+                <small class="muted" id="cover-letter-help">
+                    Attach a PDF, DOC or DOCX file up to 5 MB. You can apply without one.
+                </small>
+            </div>
             <button type="button" class="btn primary block" id="apply-btn"></button>
             <div class="message hidden" id="apply-message" role="status"></div>
         </aside>

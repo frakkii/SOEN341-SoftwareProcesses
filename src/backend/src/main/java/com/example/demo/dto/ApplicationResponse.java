@@ -11,7 +11,8 @@ public record ApplicationResponse(
         String companyName,
         String status,
         String appliedAt,
-        String updatedAt
+        String updatedAt,
+        String coverLetterFileName
 ) {
     public static ApplicationResponse from(Application application, String jobTitle, String companyName) {
         return new ApplicationResponse(
@@ -21,7 +22,8 @@ public record ApplicationResponse(
                 companyName,
                 application.getStatus().getLabel(),
                 application.getAppliedAt().toString(),
-                application.getUpdatedAt().toString()
+                application.getUpdatedAt().toString(),
+                application.getCoverLetterFileName()
         );
     }
 }

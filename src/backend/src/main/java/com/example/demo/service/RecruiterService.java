@@ -97,6 +97,14 @@ public class RecruiterService {
                 new ApplicationException(HttpStatus.NOT_FOUND, "This applicant has no resume on file."));
     }
 
+    public Application getApplicantCoverLetter(Integer employerId, Long applicationId) {
+        Application application = ownApplication(employerId, applicationId);
+        if (!application.hasCoverLetterFile()) {
+            throw new ApplicationException(HttpStatus.NOT_FOUND, "This applicant did not attach a cover letter.");
+        }
+        return application;
+    }
+
     // Open, Closed or Archived. Archiving also closes the posting; reopening an archived one restores it
     public JobPosting setPostingStatus(Integer employerId, Integer postId, String status) {
         String normalized = status == null ? "" : status.trim();
