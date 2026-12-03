@@ -22,7 +22,7 @@ Responsibilities are to be agreed at the Sprint 4 planning meeting. The table li
 | Shanza Riasat | Shanza687 | Real-time job seeker notifications: PR #205 (merged 2026-12-01) |
 | Mario Habib | MarioHabib33 | _to be agreed_ |
 | Hirushi Rathnayaka | hirurathnayaka77 | Notification category preferences (#206) and application stage durations (#207): PR #208 (open) |
-| Dani Tannir | datannir-bit | Authentication, profile and resume improvements (feature 1): PR #213 (open) |
+| Dani Tannir | datannir-bit | Authentication, profile and resume improvements (feature 1): PR #213 (merged 2026-12-03) |
 
 ## Features
 
@@ -30,7 +30,7 @@ Status as of 2026-12-03, from the code on `main`, open pull requests and branche
 
 | # | Feature (Sprint 4 guidelines) | Status | What is left |
 |---|---|---|---|
-| 1 | User authentication and profile management | Done (Sprints 1 and 2): register, log in and out, profile editing, resume upload, replace and versions | Under review: PR #213 (password hashing, recruiter profile editing, viewing and restoring older resume versions, with tests). Before it merges, check in the browser that existing accounts can still log in after the hashing change. PR #151 (choose the account type when registering) was closed on 2026-12-01 |
+| 1 | User authentication and profile management | **Done.** Register, log in and out, profile editing, resume upload, replace and versions (Sprints 1 and 2). **Sprint 4 (PR #213, merged 2026-12-03):** salted password hashing (older plain-text passwords are upgraded at the next login), recruiter profile editing, and viewing and restoring older resume versions, with tests | #213 was merged without a review: get one after the fact. Check in the browser that an account created before #213 can still log in. PR #151 (choose the account type when registering) was closed on 2026-12-01 |
 | 2 | Job search and listings | Done (Sprint 2): search and filter by keyword, location, industry and job type; job details page | Sort by newest or deadline (#190, AT-36) not built |
 | 3 | Job application submission and tracking | Done (Sprints 2 and 3): apply with confirmation, full status lifecycle, history with search, filter and sort | Withdraw an application (#34, tasks #52 to #55) and cover letters (#189, AT-37) not built |
 | 4 | Recruiter dashboard and job posting management | **Done (2026-12-01).** Create, edit, close, archive and restore postings; applicants per posting with status, date and search filters; status updates (Sprint 3). **Recruiter dashboard (#191) added in Sprint 4**, see below | Nothing. Dashboard merged in PR #209 (2026-12-01); stories #8, #9 and #191 closed. #209 was merged without a review: ask a teammate to review it after the fact |
@@ -127,7 +127,8 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 - [x] Run AT-38 by hand: passed in demo mode 2026-12-03 (story #215, issue #216); step 7 waits for a real API key
 - [ ] Get #211 (AI job matching) reviewed after the fact
 - [x] Merge static analysis (PR #212, 2026-12-03, without a review: PMD, SpotBugs and ESLint in CI, all findings resolved, reports in `documentation/static_analysis/`)
-- [ ] Review and merge PR #213 (authentication, profile and resume improvements) after checking existing logins still work
+- [x] Merge PR #213 (authentication, profile and resume improvements), 2026-12-03, without a review
+- [ ] Review #213 after the fact, and check in the browser that an account created before #213 can still log in
 - [ ] Turn on branch protection for `main` (1 review, CI must pass)
 - [ ] Finish the repository cleanup listed above
 - [ ] Rerun all acceptance tests on the final build and record them in [RESULTS.md](../acceptance_tests/RESULTS.md)
