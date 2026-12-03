@@ -16,19 +16,25 @@
         <p>Review and manage the jobs you have saved.</p>
     </header>
 
-    <p class="card empty hidden" id="loading">Loading your favourited postings…</p>
-    <p class="card empty hidden" id="empty">
+    <div class="results-bar">
+        <h2 id="favourites-count" aria-live="polite">Your saved jobs</h2>
+        <button type="button" class="btn" id="refresh-favourites">Refresh</button>
+    </div>
+
+    <p class="card empty hidden" id="favourites-loading" role="status">Loading your favourited postings…</p>
+    <p class="card empty hidden" id="favourites-empty">
         You have no favourited postings yet.
         <br><br>
         <a class="btn primary" href="jobs.html">Browse postings</a>
     </p>
-    <p class="card empty hidden" id="error"></p>
-    <div class="results" id="results"></div>
+    <p class="card empty hidden" id="favourites-error" role="alert"></p>
+    <div class="results" id="favourites-results" aria-live="polite"></div>
 </main>
 
 <script src="js/notificationLogic.js"></script>
 <script src="js/shell.js"></script>
 <script src="js/savedJobs.js"></script>
+<script src="js/favouritesLogic.js"></script>
 <script src="js/favourites.js"></script>
 </body>
 </html>

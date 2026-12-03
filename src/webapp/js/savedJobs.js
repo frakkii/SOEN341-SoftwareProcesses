@@ -55,6 +55,9 @@
       if (saved) savedIds.add(postId);
       else savedIds.delete(postId);
       syncButtons(postId);
+      window.dispatchEvent(new CustomEvent('cc:saved-job-changed', {
+        detail: { postId, saved }
+      }));
       toast(saved ? 'Saved to your favourites.' : 'Removed from your favourites.');
     } catch (error) {
       toast('Could not update saved job. ' + error.message);
