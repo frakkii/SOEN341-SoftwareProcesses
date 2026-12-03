@@ -102,7 +102,7 @@
   const messageEl = document.getElementById("message");
   let applicants = [];
 
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = RC.esc;
   const day = iso => new Date(iso).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 
   function showMessage(text, type) {
