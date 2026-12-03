@@ -29,6 +29,7 @@ public class ApplicationStatusHistory {
     @Column(name = "exited_at")
     private Instant exitedAt;
 
+    // Required by JPA.
     protected ApplicationStatusHistory() {
     }
 

@@ -29,6 +29,7 @@ public class NotificationPreference {
     @Column(nullable = false)
     private boolean enabled;
 
+    // Required by JPA.
     protected NotificationPreference() {
     }
 
