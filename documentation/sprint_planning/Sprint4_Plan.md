@@ -98,7 +98,7 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 | AT-35: Job seeker sees their activity over time update after applying | #193 | Not run (the chart exists, from #162) | _create_ |
 | AT-36: Job seeker sorts postings by newest or by deadline | #190 | Not built | _create_ |
 | AT-37: Job seeker attaches a cover letter to an application | #189 | Not built | _create_ |
-| AT-38: Job seeker gets AI job recommendations with a reason for each | #215 | Written; automated parts pass (demo mode). Not run by hand yet | _create_ |
+| AT-38: Job seeker gets AI job recommendations with a reason for each | #215 | Written; automated parts pass (demo mode). Not run by hand yet | #216 |
 | AT-39: Notification category preferences | #206 | Not written (PR #208 in review) | _create_ |
 | AT-40: Application stage durations | #207 | Not written (PR #208 in review) | _create_ |
 | AT-26: Deadline reminders (from Sprint 3) | #6 | Blocked until saved jobs exist (#62) | #155 |
