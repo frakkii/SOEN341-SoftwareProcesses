@@ -39,8 +39,12 @@ For each member, list:
 ## Donald Champ (40270957)
 **Planned:** User story, backend of the AI-enhanced features (feature 6) (Meeting 5, 2026-11-26)
 
-- _[...]_
-- **Time spent:** _[...]_
+- AI resume improvement feature (story [#10](https://github.com/frakkii/SOEN341-SoftwareProcesses/issues/10)): assisted with the line-by-line AI resume suggestions, where the job seeker accepts or rejects each rewrite, fills in figures the AI can't know, downloads the improved resume and a report, or saves it as a new resume version. PR [#184](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/184) (merged 2026-11-19), building on Francesca's PR [#183](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/183)
+- Code reviews: _[add pull request links]_
+- Final demo video (Sprint 4 Part 1): scripted and recorded the demo video
+- Checked the AI features before the final presentation (2026-12-03): updated to the latest `main`, installed the frontend tooling, confirmed the backend builds, all 193 backend and 74 frontend tests pass and lint is clean, and ran the app locally to confirm both AI features start (demo mode without an API key)
+- AI log: `AI_logs/Donald/Sprint4/`
+- **Time spent:** 4 Hours
 
 ## Shanza Riasat (40337845)
 **Planned:** User story, job application submission and tracking (feature 3), frontend and backend (Meeting 5, 2026-11-26)
