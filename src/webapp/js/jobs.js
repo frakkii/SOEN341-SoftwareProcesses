@@ -26,7 +26,7 @@
       ${summary ? `<p class="p-body">${esc(summary)}</p>` : ''}
       ${j.skills.length ? `<div class="tags">${j.skills.slice(0, 6).map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="actions"><a class="btn primary" href="job.html?id=${encodeURIComponent(j.id)}">View details</a>
-        ${CCSavedJobs.button(j.id)}</div>
+        ${window.CCSavedJobs.button(j.id)}</div>
     </article>`;
   }
 
@@ -73,7 +73,7 @@
       <p class="rec-reason"><b>Why it fits:</b> ${esc(it.reason)}</p>
       ${it.skills.length ? `<div class="tags" aria-label="Keywords you share with this posting">${it.skills.map(t => `<span class="tag">${esc(t)}</span>`).join('')}</div>` : ''}
       <div class="actions"><a class="btn primary" href="${esc(it.href)}">View details</a>
-        ${CCSavedJobs.button(it.id)}</div>
+        ${window.CCSavedJobs.button(it.id)}</div>
     </article>`;
   }
 

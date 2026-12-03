@@ -50,7 +50,7 @@
         <span class="n-cm" data-base="${it.comments || 0}">${plural(it.comments || 0, 'comment')}</span></div>
       <div class="actions">
         ${actBtn('like', 'thumb', 'Like')}${actBtn('comment', 'comment', 'Comment')}${actBtn('share', 'share', 'Share')}
-        ${isJob ? CCSavedJobs.button(it.postId) : ''}
+        ${isJob ? window.CCSavedJobs.button(it.postId) : ''}
         ${isJob ? `<button type="button" class="btn primary apply" data-act="apply">${icon('send')}Apply</button>` : ''}
       </div>
       <div class="cm-box hidden">
