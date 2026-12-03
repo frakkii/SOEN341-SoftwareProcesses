@@ -34,7 +34,7 @@ Status as of 2026-12-03, from the code on `main`, open pull requests and branche
 | 2 | Job search and listings | Done (Sprint 2): search and filter by keyword, location, industry and job type; job details page | Sort by newest or deadline (#190, AT-36) not built |
 | 3 | Job application submission and tracking | Done (Sprints 2 and 3): apply with confirmation, full status lifecycle, history with search, filter and sort | Withdraw an application (#34, tasks #52 to #55) and cover letters (#189, AT-37) not built |
 | 4 | Recruiter dashboard and job posting management | **Done (2026-12-01).** Create, edit, close, archive and restore postings; applicants per posting with status, date and search filters; status updates (Sprint 3). **Recruiter dashboard (#191) added in Sprint 4**, see below | Nothing. Dashboard merged in PR #209 (2026-12-01); stories #8, #9 and #191 closed. #209 was merged without a review: ask a teammate to review it after the fact |
-| 5 | Notifications and analytics | Done (Sprint 3): notifications page, unread badge, status, interview and new-applicant notifications, deadline reminder job; job seeker analytics dashboard | Real-time new-posting notifications merged (PR #205, 2026-12-01). Under review: notification category preferences plus application stage durations (PR #208, stories #206 and #207, see below). Deadline reminders only go to saved jobs, and saving jobs (#7, #62) isn't built, so AT-26 is still blocked |
+| 5 | Notifications and analytics | Done (Sprint 3): notifications page, unread badge, status, interview and new-applicant notifications, deadline reminder job; job seeker analytics dashboard | Real-time new-posting notifications merged (PR #205, 2026-12-01). Under review: notification category preferences plus application stage durations (PR #208, stories #206 and #207, see below). Saved-job persistence and immediate/hourly deadline checks now have backend integration coverage; AT-26 browser validation is still pending. |
 | 6 | AI-enhanced features (at least two) | **Done (2026-12-01), two of two.** AI resume suggestions (Sprint 3, #10) and **AI job matching (Sprint 4, story #215, PR #211)**, see below. Both validated in demo mode in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md) | AT-38 passed in demo mode (2026-12-03). Run both features once with a real API key, including AT-38 step 7. #211 was merged without a review: ask a teammate to review it after the fact |
 
 ### 4. Recruiter dashboard (story #191)
@@ -101,7 +101,7 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 | AT-38: Job seeker gets AI job recommendations with a reason for each | #215 | Pass (demo mode), 2026-12-03 ([RESULTS.md](../acceptance_tests/RESULTS.md)); step 7 needs a real API key | #216 |
 | AT-39: Notification category preferences | #206 | Not written (PR #208 in review) | _create_ |
 | AT-40: Application stage durations | #207 | Not written (PR #208 in review) | _create_ |
-| AT-26: Deadline reminders (from Sprint 3) | #6 | Blocked until saved jobs exist (#62) | #155 |
+| AT-26: Deadline reminders (from Sprint 3) | #6 | Backend coverage added; browser validation pending | #155 |
 
 AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of them on the final build before the demo.
 
@@ -113,7 +113,7 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 - **Code review.** Pull requests merged without a second reviewer lose code review points. Branch protection prevents this. PRs #205, #209, #210 and #211 (2026-12-01) and #212, #213 and #214 (2026-12-03) were merged without reviews, and the open #208 has none yet. `main` is still unprotected (checked 2026-12-03)
 - **PR #208 conflicts with `main`.** Since #205 merged, #208 conflicts in `NotificationService.java`, `NotificationControllerTests.java`, `notifications.js` and `shell.js`; Hiru is resolving them on the PR branch
 - **TA approval for #206 and #207.** Both are new team-proposed features; get approval recorded before they merge
-- **Deadline reminders can't be demoed** until saved jobs (#62) exist
+- **Deadline reminder browser acceptance remains unverified.** Saved jobs now persist and reminder creation is covered by backend integration tests, but the expired-job and empty-upcoming-deadlines UI states still need verification.
 
 ## Before the sprint ends
 

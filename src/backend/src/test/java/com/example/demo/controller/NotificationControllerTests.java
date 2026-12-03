@@ -22,6 +22,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -164,6 +166,44 @@ class NotificationControllerTests {
         org.assertj.core.api.Assertions.assertThat(result)
                 .filteredOn(notification -> notification.type().equals(NotificationService.DEADLINE_REMINDER))
                 .hasSize(1);
+    }
+
+    @Test
+    void savingPostingPersistsItAndMakesItEligibleForDeadlineReminder() throws Exception {
+        MockHttpSession seeker = loggedInJobSeeker();
+        Integer personId = (Integer) seeker.getAttribute(AuthController.SESSION_USER_ID);
+        MockHttpSession recruiter = loggedInRecruiter();
+        Integer employerId = (Integer) recruiter.getAttribute(AuthController.SESSION_USER_ID);
+        int postId = insertSavedPosting(personId, employerId, LocalDate.now());
+        jdbc.update("DELETE FROM fav_postings WHERE person_id = ? AND post_id = ?", personId, postId);
+
+        mockMvc.perform(get("/api/jobs/saved").session(seeker))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
+        mockMvc.perform(put("/api/jobs/{id}/saved", postId).session(seeker))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.saved").value(true));
+        mockMvc.perform(put("/api/jobs/{id}/saved", postId).session(seeker))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/jobs/saved").session(seeker))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0]").value(postId));
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject(
+                "SELECT COUNT(*) FROM fav_postings WHERE person_id = ? AND post_id = ? AND status = TRUE",
+                Integer.class, personId, postId)).isEqualTo(1);
+
+        org.assertj.core.api.Assertions.assertThat(notifications.list("Job Seeker", personId, false))
+                .filteredOn(notification -> notification.type().equals(NotificationService.DEADLINE_REMINDER))
+                .hasSize(1);
+
+        mockMvc.perform(delete("/api/jobs/{id}/saved", postId).session(seeker))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.saved").value(false));
+        mockMvc.perform(get("/api/jobs/saved").session(seeker))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
     }
 
     @Test
