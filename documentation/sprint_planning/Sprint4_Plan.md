@@ -16,7 +16,7 @@ Responsibilities are to be agreed at the Sprint 4 planning meeting. The table li
 
 | Name | GitHub | Sprint 4 responsibilities |
 |---|---|---|
-| Maria-Francesca Staicu | frakkii | Recruiter dashboard (feature 4, story #191, PR #209); AI job matching (feature 6, PR #211); static analysis in CI (PR #212, open); Sprint 4 plan, AI feature validation document, contribution log |
+| Maria-Francesca Staicu | frakkii | Recruiter dashboard (feature 4, story #191, PR #209); AI job matching (feature 6, PR #211); static analysis in CI (PR #212, merged 2026-12-03); Sprint 4 plan, AI feature validation document, contribution log |
 | Audrey Prevost | MothMother | _to be agreed_ (branch `audrey_sprint4` exists, no commits of its own yet) |
 | Donald Champ | dchamp214 | _to be agreed_ |
 | Shanza Riasat | Shanza687 | Real-time job seeker notifications: PR #205 (merged 2026-12-01) |
@@ -82,8 +82,8 @@ The Sprint 4 guidelines name it: *recommend relevant jobs based on user profiles
 
 | Requirement (guidelines section) | Status | Plan |
 |---|---|---|
-| Unit tests for all code, run automatically in CI (4) | Done and ongoing. `main` plus the static analysis branch on 2026-12-03: **262 unit tests, all passing: 188 backend (JUnit), 74 frontend (Node)**. CI runs both on every push and pull request | Every Sprint 4 pull request adds tests for its code |
-| Static analysis in the CI pipeline, findings fixed with commits linked to the reports (5.3) | **Done, in review** (PR #212). PMD and SpotBugs with FindSecBugs on the backend, ESLint on the frontend, in a CI job that fails on any finding. The first run found 69 issues (SA-01 to SA-17); merging `main` on 2026-12-03 found 2 more in the AI job matching code (SA-18, SA-19). All are resolved, each in a commit that names its ID and links the report | Details, reports and the commit for each finding: [documentation/static_analysis/](../static_analysis/README.md). Keep the count at zero: fix new findings in the same PR, or turn a rule off in the config with a reason |
+| Unit tests for all code, run automatically in CI (4) | Done and ongoing. `main` on 2026-12-03, after #211, #212 and #213: **266 unit tests, all passing: 192 backend (JUnit), 74 frontend (Node)**. CI runs both on every push and pull request | Every Sprint 4 pull request adds tests for its code |
+| Static analysis in the CI pipeline, findings fixed with commits linked to the reports (5.3) | **Done** (PR #212, merged 2026-12-03). PMD and SpotBugs with FindSecBugs on the backend, ESLint on the frontend, in a CI job that fails on any finding. The first run found 69 issues (SA-01 to SA-17); merging `main` on 2026-12-03 found 2 more in the AI job matching code (SA-18, SA-19). All are resolved, each in a commit that names its ID and links the report | Details, reports and the commit for each finding: [documentation/static_analysis/](../static_analysis/README.md). Keep the count at zero: fix new findings in the same PR, or turn a rule off in the config with a reason |
 | Code review on all Sprint 4 features, by someone other than the author (5.2) | Partly. Pull requests are used, but several Sprint 3 ones and the Sprint 4 PRs #205, #209, #210 and #211 were merged without a review, and `main` is still unprotected (2026-12-03) | Turn on branch protection for `main` (1 approving review, CI must pass). Reviews cover correctness, maintainability, security, performance, tests and docs |
 | Repository organization (5.1) | Mostly done: `src/backend`, `src/webapp`, tests next to each, `documentation/`, `minutes/`, `AI_logs/`, `.github/workflows/`, `submissions/` | Remaining: move the `AI_logs/Audrey` files into `SprintN/` folders like everyone else (Shanza's were moved on 2026-12-01); rename `documentation/Sprint1_MemberContribution` to `.md`; move `src/backend/demo-data/*.sql` to a `scripts/` folder; remove the empty `backup_UserStories/`. A repository map is now in the README (Repository layout) |
 | AI feature validation (5.4) | Both features documented in [AI_FEATURE_VALIDATION.md](../ai_features/AI_FEATURE_VALIDATION.md), validated in demo mode | Run both features with a real API key once and record the results there |
@@ -108,9 +108,9 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 ## Risks
 
 - **Second AI feature only tested in demo mode.** AI job matching is merged (PR #211), but like resume suggestions it has never run against the real Claude API
-- **Static analysis not on `main` yet.** It's worth 10 of the 100 Sprint 4 points. PR #212 adds it with every finding resolved, but needs a review before it merges; until then new code on `main` isn't checked
+- **Keeping static analysis at zero.** It's worth 10 of the 100 Sprint 4 points. Since #212 merged on 2026-12-03, the CI job fails on any new finding, so each pull request has to fix its findings or turn a rule off with a written reason (see [documentation/static_analysis/](../static_analysis/README.md))
 - **No Anthropic API key.** Both AI features only run in demo mode until the team has a key. Decide who holds it, and test each feature once with a real key before the demo
-- **Code review.** Pull requests merged without a second reviewer lose code review points. Branch protection prevents this. PRs #205, #209, #210 and #211 were merged on 2026-12-01 without reviews, and the open #208, #212 and #213 have none yet. `main` is still unprotected (checked 2026-12-03)
+- **Code review.** Pull requests merged without a second reviewer lose code review points. Branch protection prevents this. PRs #205, #209, #210 and #211 (2026-12-01) and #212, #213 and #214 (2026-12-03) were merged without reviews, and the open #208 has none yet. `main` is still unprotected (checked 2026-12-03)
 - **PR #208 conflicts with `main`.** Since #205 merged, #208 conflicts in `NotificationService.java`, `NotificationControllerTests.java`, `notifications.js` and `shell.js`; Hiru is resolving them on the PR branch
 - **TA approval for #206 and #207.** Both are new team-proposed features; get approval recorded before they merge
 - **Deadline reminders can't be demoed** until saved jobs (#62) exist
@@ -126,7 +126,7 @@ AT-01 to AT-33 passed in Sprints 1 to 3 (AT-31 in demo mode only). Rerun all of 
 - [x] Build AI job matching with tests, acceptance test and validation section, and merge it (PR #211, 2026-12-01, without a review)
 - [x] Run AT-38 by hand: passed in demo mode 2026-12-03 (story #215, issue #216); step 7 waits for a real API key
 - [ ] Get #211 (AI job matching) reviewed after the fact
-- [ ] Review and merge static analysis (PR #212: PMD, SpotBugs and ESLint in CI, all findings resolved, reports in `documentation/static_analysis/`)
+- [x] Merge static analysis (PR #212, 2026-12-03, without a review: PMD, SpotBugs and ESLint in CI, all findings resolved, reports in `documentation/static_analysis/`)
 - [ ] Review and merge PR #213 (authentication, profile and resume improvements) after checking existing logins still work
 - [ ] Turn on branch protection for `main` (1 review, CI must pass)
 - [ ] Finish the repository cleanup listed above
