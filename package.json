@@ -3,7 +3,7 @@
   "private": true,
   "description": "Frontend tooling only (the app itself is served by Spring Boot): unit tests and ESLint for src/webapp",
   "scripts": {
-    "test": "node --test src/webapp/tests/",
+    "test": "node --test src/webapp/tests/*.test.js",
     "lint": "eslint src/webapp/js src/webapp/tests"
   },
   "devDependencies": {

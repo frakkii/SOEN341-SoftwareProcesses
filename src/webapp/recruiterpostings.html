@@ -179,7 +179,7 @@ catch (error) {
 
   let currentSort = { key: "applicants", direction: "desc" };
 
-  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const esc = RC.esc;
 
   function statusMarkup(status) {
     const map = {
