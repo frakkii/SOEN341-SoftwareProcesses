@@ -1,6 +1,8 @@
 package com.example.demo.config;
 
+import com.example.demo.service.ClaudeJobMatcher;
 import com.example.demo.service.ClaudeResumeAdvisor;
+import com.example.demo.service.DemoJobMatcher;
 import com.example.demo.service.DemoResumeAdvisor;
 import org.junit.jupiter.api.Test;
 
@@ -23,5 +25,14 @@ class AiConfigTest {
         var advisor = config.resumeAdvisor("sk-ant-test-not-a-real-key", "claude-opus-5-5");
         assertThat(advisor).isInstanceOf(ClaudeResumeAdvisor.class);
         assertThat(advisor.isDemo()).isFalse();
+    }
+
+    @Test
+    void jobMatchingUsesTheSameKey() {
+        assertThat(config.jobMatcher("", "claude-opus-5-5")).isInstanceOf(DemoJobMatcher.class);
+        assertThat(config.jobMatcher(null, "claude-opus-5-5").isDemo()).isTrue();
+        var matcher = config.jobMatcher("sk-ant-test-not-a-real-key", "claude-opus-5-5");
+        assertThat(matcher).isInstanceOf(ClaudeJobMatcher.class);
+        assertThat(matcher.isDemo()).isFalse();
     }
 }

@@ -2,9 +2,11 @@ package com.example.demo.controller;
 
 import com.example.demo.dto.ApplicantResponse;
 import com.example.demo.dto.PostingUpdateRequest;
+import com.example.demo.dto.RecruiterDashboardResponse;
 import com.example.demo.exception.ApplicationException;
 import com.example.demo.model.JobPosting;
 import com.example.demo.model.Resume;
+import com.example.demo.service.RecruiterDashboardService;
 import com.example.demo.service.RecruiterService;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.http.ContentDisposition;
@@ -28,13 +30,21 @@ public class RecruiterController {
     private static final String RECRUITER = "Recruiter";
 
     private final RecruiterService recruiterService;
+    private final RecruiterDashboardService dashboardService;
 
-    public RecruiterController(RecruiterService recruiterService) {
+    public RecruiterController(RecruiterService recruiterService, RecruiterDashboardService dashboardService) {
         this.recruiterService = recruiterService;
+        this.dashboardService = dashboardService;
     }
 
     // Body of PATCH requests that change a status
     public record StatusRequest(String status) {
+    }
+
+    // Recruiter home: posting counts, applicant pipeline and recent activity
+    @GetMapping("/dashboard")
+    public ResponseEntity<RecruiterDashboardResponse> getDashboard(HttpSession session) {
+        return ResponseEntity.ok(dashboardService.dashboard(recruiterId(session)));
     }
 
     @GetMapping("/postings/{postId}/applications")

@@ -39,6 +39,7 @@ public class Resume {
     private boolean current;
 
     protected Resume() {
+        // Only for JPA, which creates entities through a no-argument constructor
     }
 
     public Resume(Integer personId, String fileName, String contentType, byte[] data) {

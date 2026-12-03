@@ -20,10 +20,11 @@ public class DeadlineReminderService {
         this.notifications = notifications;
     }
 
-    @Scheduled(cron = "0 0 9 * * *")
+    @Scheduled(cron = "0 0 * * * *")
     public void createUpcomingDeadlineReminders() {
-        LocalDate reminderDate = LocalDate.now().plusDays(REMINDER_DAYS_BEFORE_DEADLINE);
-        postings.findSavedPostingsWithDeadline(reminderDate)
+        LocalDate today = LocalDate.now();
+        LocalDate deadlineThrough = today.plusDays(REMINDER_DAYS_BEFORE_DEADLINE);
+        postings.findSavedPostingsWithDeadline(today, deadlineThrough)
                 .forEach(candidate -> notifications.create(
                         JOB_SEEKER,
                         candidate.getPersonId(),

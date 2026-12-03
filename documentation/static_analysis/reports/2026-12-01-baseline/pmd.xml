@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/report/2.0.0 https://pmd.github.io/schema/report_2_0_0.xsd" version="7.17.0" timestamp="2026-12-01T16:23:20.806">
+<file name="src\backend\src\main\java\com\example\demo\DemoApplication.java">
+<violation beginline="9" endline="9" begincolumn="8" endcolumn="13" rule="UseUtilityClass" ruleset="Design" package="com.example.demo" class="DemoApplication" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_design.html#useutilityclass" priority="3">
+All methods are static. Consider adding a private no-args constructor to prevent instantiation.
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\config\SecurityConfig.java">
+<violation beginline="14" endline="14" begincolumn="23" endcolumn="45" rule="LambdaCanBeMethodReference" ruleset="Code Style" package="com.example.demo.config" class="SecurityConfig" method="securityFilterChain" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#lambdacanbemethodreference" priority="3">
+Lambda expression could be written as a method reference: `AbstractHttpConfigurer::disable`
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\controller\AuthController.java">
+<violation beginline="52" endline="52" begincolumn="14" endcolumn="37" rule="LiteralsFirstInComparisons" ruleset="Best Practices" package="com.example.demo.controller" class="AuthController" method="register" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#literalsfirstincomparisons" priority="3">
+Position literals first in String comparisons
+</violation>
+<violation beginline="52" endline="52" begincolumn="42" endcolumn="64" rule="LiteralsFirstInComparisons" ruleset="Best Practices" package="com.example.demo.controller" class="AuthController" method="register" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#literalsfirstincomparisons" priority="3">
+Position literals first in String comparisons
+</violation>
+<violation beginline="68" endline="68" begincolumn="13" endcolumn="35" rule="LiteralsFirstInComparisons" ruleset="Best Practices" package="com.example.demo.controller" class="AuthController" method="register" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#literalsfirstincomparisons" priority="3">
+Position literals first in String comparisons
+</violation>
+<violation beginline="81" endline="81" begincolumn="24" endcolumn="53" rule="UseLocaleWithCaseConversions" ruleset="Error Prone" package="com.example.demo.controller" class="AuthController" method="register" variable="email" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#uselocalewithcaseconversions" priority="3">
+When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+</violation>
+<violation beginline="110" endline="110" begincolumn="17" endcolumn="39" rule="LiteralsFirstInComparisons" ruleset="Best Practices" package="com.example.demo.controller" class="AuthController" method="register" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#literalsfirstincomparisons" priority="3">
+Position literals first in String comparisons
+</violation>
+<violation beginline="157" endline="157" begincolumn="24" endcolumn="53" rule="UseLocaleWithCaseConversions" ruleset="Error Prone" package="com.example.demo.controller" class="AuthController" method="login" variable="email" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#uselocalewithcaseconversions" priority="3">
+When doing a String.toLowerCase()/toUpperCase() call, use a Locale
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\controller\JobPostingController.java">
+<violation beginline="2" endline="2" begincolumn="1" endcolumn="59" rule="UnnecessaryImport" ruleset="Code Style" package="com.example.demo.controller" class="JobPostingController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'com.example.demo.repository.EmployerUserRepository'
+</violation>
+<violation beginline="4" endline="4" begincolumn="1" endcolumn="44" rule="UnnecessaryImport" ruleset="Code Style" package="com.example.demo.controller" class="JobPostingController" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#unnecessaryimport" priority="4">
+Unused import 'com.example.demo.model.EmployerUser'
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\controller\ResumeController.java">
+<violation beginline="229" endline="229" begincolumn="21" endcolumn="33" rule="AssignmentInOperand" ruleset="Error Prone" package="com.example.demo.controller" class="ResumeController" method="isDocx" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#assignmentinoperand" priority="3">
+Avoid assignment to entryCount in operand
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\model\Application.java">
+<violation beginline="37" endline="37" begincolumn="15" endcolumn="26" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.example.demo.model" class="Application" method="Application" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\model\EmployerUser.java">
+<violation beginline="45" endline="45" begincolumn="15" endcolumn="27" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.example.demo.model" class="EmployerUser" method="EmployerUser" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\model\JobPosting.java">
+<violation beginline="57" endline="57" begincolumn="15" endcolumn="25" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.example.demo.model" class="JobPosting" method="JobPosting" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\model\Notification.java">
+<violation beginline="47" endline="47" begincolumn="15" endcolumn="27" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.example.demo.model" class="Notification" method="Notification" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\model\PersonUser.java">
+<violation beginline="44" endline="44" begincolumn="15" endcolumn="25" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.example.demo.model" class="PersonUser" method="PersonUser" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\model\Resume.java">
+<violation beginline="41" endline="41" begincolumn="15" endcolumn="21" rule="UncommentedEmptyConstructor" ruleset="Documentation" package="com.example.demo.model" class="Resume" method="Resume" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptyconstructor" priority="3">
+Document empty constructor
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\service\ApplicationService.java">
+<violation beginline="69" endline="69" begincolumn="23" endcolumn="39" rule="PreserveStackTrace" ruleset="Best Practices" package="com.example.demo.service" class="ApplicationService" method="submitApplication" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#preservestacktrace" priority="3">
+Thrown exception does not preserve the stack trace of exception 'e' on all code paths
+</violation>
+<violation beginline="73" endline="74" begincolumn="19" endcolumn="77" rule="PreserveStackTrace" ruleset="Best Practices" package="com.example.demo.service" class="ApplicationService" method="submitApplication" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#preservestacktrace" priority="3">
+Thrown exception does not preserve the stack trace of exception 'e' on all code paths
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\service\ClaudeResumeAdvisor.java">
+<violation beginline="114" endline="114" begincolumn="19" endcolumn="118" rule="PreserveStackTrace" ruleset="Best Practices" package="com.example.demo.service" class="ClaudeResumeAdvisor" method="ask" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#preservestacktrace" priority="3">
+Thrown exception does not preserve the stack trace of exception 'e' on all code paths
+</violation>
+<violation beginline="117" endline="117" begincolumn="19" endcolumn="97" rule="PreserveStackTrace" ruleset="Best Practices" package="com.example.demo.service" class="ClaudeResumeAdvisor" method="ask" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#preservestacktrace" priority="3">
+Thrown exception does not preserve the stack trace of exception 'e' on all code paths
+</violation>
+<violation beginline="119" endline="119" begincolumn="13" endcolumn="79" rule="GuardLogStatement" ruleset="Best Practices" package="com.example.demo.service" class="ClaudeResumeAdvisor" method="ask" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#guardlogstatement" priority="2">
+Logger calls should be surrounded by log level guards.
+</violation>
+<violation beginline="120" endline="120" begincolumn="19" endcolumn="103" rule="PreserveStackTrace" ruleset="Best Practices" package="com.example.demo.service" class="ClaudeResumeAdvisor" method="ask" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#preservestacktrace" priority="3">
+Thrown exception does not preserve the stack trace of exception 'e' on all code paths
+</violation>
+<violation beginline="123" endline="123" begincolumn="19" endcolumn="95" rule="PreserveStackTrace" ruleset="Best Practices" package="com.example.demo.service" class="ClaudeResumeAdvisor" method="ask" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#preservestacktrace" priority="3">
+Thrown exception does not preserve the stack trace of exception 'e' on all code paths
+</violation>
+<violation beginline="136" endline="136" begincolumn="26" endcolumn="47" rule="LambdaCanBeMethodReference" ruleset="Code Style" package="com.example.demo.service" class="ClaudeResumeAdvisor" method="ask" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_codestyle.html#lambdacanbemethodreference" priority="3">
+Lambda expression could be written as a method reference: `StructuredTextBlock::text`
+</violation>
+<violation beginline="141" endline="141" begincolumn="19" endcolumn="102" rule="PreserveStackTrace" ruleset="Best Practices" package="com.example.demo.service" class="ClaudeResumeAdvisor" method="ask" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#preservestacktrace" priority="3">
+Thrown exception does not preserve the stack trace of exception 'e' on all code paths
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\service\DocxText.java">
+<violation beginline="30" endline="31" begincolumn="50" endcolumn="10" rule="UncommentedEmptyMethodBody" ruleset="Documentation" package="com.example.demo.service" method="warning" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_documentation.html#uncommentedemptymethodbody" priority="3">
+Document empty method body
+</violation>
+<violation beginline="112" endline="112" begincolumn="34" endcolumn="62" rule="AssignmentInOperand" ruleset="Error Prone" package="com.example.demo.service" class="DocxText" method="documentXml" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#assignmentinoperand" priority="3">
+Avoid assignment to entry in operand
+</violation>
+<violation beginline="118" endline="118" begincolumn="16" endcolumn="20" rule="ReturnEmptyCollectionRatherThanNull" ruleset="Error Prone" package="com.example.demo.service" class="DocxText" method="documentXml" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#returnemptycollectionratherthannull" priority="1">
+Return an empty collection rather than null.
+</violation>
+<violation beginline="125" endline="125" begincolumn="21" endcolumn="42" rule="AssignmentInOperand" ruleset="Error Prone" package="com.example.demo.service" class="DocxText" method="readLimited" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#assignmentinoperand" priority="3">
+Avoid assignment to n in operand
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\service\DocxWriter.java">
+<violation beginline="105" endline="105" begincolumn="26" endcolumn="109" rule="AssignmentInOperand" ruleset="Error Prone" package="com.example.demo.service" class="DocxWriter" method="appendParagraph" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_errorprone.html#assignmentinoperand" priority="3">
+Avoid assignment to rPr in operand
+</violation>
+</file>
+<file name="src\backend\src\main\java\com\example\demo\service\ResumeContentReader.java">
+<violation beginline="30" endline="30" begincolumn="18" endcolumn="106" rule="LiteralsFirstInComparisons" ruleset="Best Practices" package="com.example.demo.service" class="ResumeContentReader" method="read" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#literalsfirstincomparisons" priority="3">
+Position literals first in String comparisons
+</violation>
+<violation beginline="40" endline="40" begincolumn="23" endcolumn="35" rule="PreserveStackTrace" ruleset="Best Practices" package="com.example.demo.service" class="ResumeContentReader" method="read" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_bestpractices.html#preservestacktrace" priority="3">
+Thrown exception does not preserve the stack trace of exception 'e' on all code paths
+</violation>
+</file>
+</pmd>

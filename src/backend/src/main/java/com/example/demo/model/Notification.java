@@ -45,6 +45,7 @@ public class Notification {
     private String deduplicationKey;
 
     protected Notification() {
+        // Only for JPA, which creates entities through a no-argument constructor
     }
 
     public Notification(String recipientRole, Integer recipientId, String title, String message,

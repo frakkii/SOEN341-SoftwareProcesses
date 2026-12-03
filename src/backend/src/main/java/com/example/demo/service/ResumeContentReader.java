@@ -20,6 +20,11 @@ final class ResumeContentReader {
     }
 
     static ResumeContent read(Resume resume) {
+        return read(resume, "AI optimizer");
+    }
+
+    // feature names the AI feature in the error messages, e.g. "AI optimizer"
+    static ResumeContent read(Resume resume, String feature) {
         String name = resume.getFileName() == null ? "" : resume.getFileName().toLowerCase(Locale.ROOT);
         byte[] data = resume.getData();
         if (data == null || data.length == 0) {
@@ -27,7 +32,7 @@ final class ResumeContentReader {
         }
 
         if (name.endsWith(".pdf")) {
-            if (!new String(data, 0, Math.min(5, data.length), StandardCharsets.US_ASCII).equals("%PDF-")) {
+            if (!"%PDF-".equals(new String(data, 0, Math.min(5, data.length), StandardCharsets.US_ASCII))) {
                 throw unreadable();
             }
             return ResumeContent.ofPdf(resume.getFileName(), data);
@@ -37,7 +42,7 @@ final class ResumeContentReader {
             try {
                 text = DocxText.extract(data);
             } catch (DocxText.UnreadableDocxException e) {
-                throw unreadable();
+                throw unreadable(e);
             }
             if (text.isBlank()) {
                 throw new ApplicationException(UNPROCESSABLE,
@@ -45,16 +50,20 @@ final class ResumeContentReader {
             }
             if (text.length() > MAX_TEXT_CHARS) {
                 throw new ApplicationException(UNPROCESSABLE,
-                        "Your resume is too long for the AI optimizer. Shorten it, then try again.");
+                        "Your resume is too long for the " + feature + ". Shorten it, then try again.");
             }
             return ResumeContent.ofText(resume.getFileName(), text);
         }
         throw new ApplicationException(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
-                "The AI optimizer works with PDF and DOCX resumes. Save your resume as a PDF or DOCX, upload it, then try again.");
+                "The " + feature + " works with PDF and DOCX resumes. Save your resume as a PDF or DOCX, upload it, then try again.");
     }
 
     private static ApplicationException unreadable() {
+        return unreadable(null);
+    }
+
+    private static ApplicationException unreadable(Throwable cause) {
         return new ApplicationException(UNPROCESSABLE,
-                "We couldn't read your resume file. Save it again as a PDF or DOCX, upload it, then try again.");
+                "We couldn't read your resume file. Save it again as a PDF or DOCX, upload it, then try again.", cause);
     }
 }

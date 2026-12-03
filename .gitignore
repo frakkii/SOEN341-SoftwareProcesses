@@ -14,3 +14,7 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# Frontend tooling (npm ci)
+node_modules/
+eslint-report.json

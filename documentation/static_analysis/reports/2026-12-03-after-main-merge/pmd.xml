@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pmd xmlns="http://pmd.sourceforge.net/report/2.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pmd.sourceforge.net/report/2.0.0 https://pmd.github.io/schema/report_2_0_0.xsd" version="7.17.0" timestamp="2026-12-03T13:27:31.577">
+<file name="src\backend\src\main\java\com\example\demo\service\JobKeywords.java">
+<violation beginline="69" endline="71" begincolumn="9" endcolumn="10" rule="SimplifyBooleanReturns" ruleset="Design" package="com.example.demo.service" class="JobKeywords" method="contains" externalInfoUrl="https://docs.pmd-code.org/pmd-doc-7.17.0/pmd_rules_java_design.html#simplifybooleanreturns" priority="3">
+This if statement can be replaced by `return !{condition} &amp;&amp; {elseBranch};`
+</violation>
+</file>
+<suppressedviolation filename="src\backend\src\main\java\com\example\demo\DemoApplication.java" suppressiontype="xpath" msg="All methods are static. Consider adding a private no-args constructor to prevent instantiation." usermsg="//ClassDeclaration[pmd-java:hasAnnotation('org.springframework.boot.autoconfigure.SpringBootApplication')]"></suppressedviolation>
+</pmd>

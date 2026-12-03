@@ -1,14 +1,18 @@
 package com.example.demo.service;
 
 import com.example.demo.exception.ApplicationException;
+import com.example.demo.model.JobPosting;
 import com.example.demo.model.Notification;
 import com.example.demo.model.NotificationPreference;
 import com.example.demo.repository.NotificationRepository;
 import com.example.demo.repository.NotificationPreferenceRepository;
+import com.example.demo.repository.PersonUserRepository;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -27,13 +31,19 @@ public class NotificationService {
     public static final String INTERVIEW_INVITATION = "INTERVIEW_INVITATION";
     public static final String DEADLINE_REMINDER = "DEADLINE_REMINDER";
     public static final String NEW_APPLICATION = "NEW_APPLICATION";
+    public static final String NEW_JOB_POSTING = "NEW_JOB_POSTING";
 
     private final NotificationPreferenceRepository preferences;
     private final NotificationRepository notifications;
+    private final PersonUserRepository jobSeekers;
+    private final NotificationPushService notificationPush;
 
-    public NotificationService(NotificationRepository notifications, NotificationPreferenceRepository preferences) {
+    public NotificationService(NotificationRepository notifications, NotificationPreferenceRepository preferences,
+                               PersonUserRepository jobSeekers, NotificationPushService notificationPush) {
         this.notifications = notifications;
         this.preferences = preferences;
+        this.jobSeekers = jobSeekers;
+        this.notificationPush = notificationPush;
     }
 
     @Transactional(readOnly = true)
@@ -115,8 +125,10 @@ public class NotificationService {
         }
 
         try {
-            return Optional.of(notifications.saveAndFlush(new Notification(
-                    role, userId, title, message, type, link, deduplicationKey)));
+            Notification created = notifications.saveAndFlush(new Notification(
+                    role, userId, title, message, type, link, deduplicationKey));
+            publishAfterCommit(created);
+            return Optional.of(created);
         } catch (DataIntegrityViolationException exception) {
             if (deduplicationKey != null) {
                 return Optional.of(notifications.findByDeduplicationKey(deduplicationKey).orElseThrow(() -> exception));
@@ -136,7 +148,7 @@ public class NotificationService {
 
     private static List<String> supportedTypes(String role) {
         if ("Job Seeker".equals(role)) {
-            return List.of(APPLICATION_STATUS_UPDATED, INTERVIEW_INVITATION, DEADLINE_REMINDER);
+            return List.of(APPLICATION_STATUS_UPDATED, INTERVIEW_INVITATION, DEADLINE_REMINDER, NEW_JOB_POSTING);
         }
         if ("Recruiter".equals(role)) {
             return List.of(NEW_APPLICATION);
@@ -148,6 +160,40 @@ public class NotificationService {
     }
 
     public record PreferenceUpdate(String type, boolean enabled) {
+    }
+
+    @Transactional
+    public int notifyJobSeekersOfNewPosting(JobPosting posting) {
+        List<Notification> newJobNotifications = jobSeekers.findAllIds().stream()
+                .filter(jobSeekerId -> isEnabled("Job Seeker", jobSeekerId, NEW_JOB_POSTING))
+                .map(jobSeekerId -> new Notification(
+                        "Job Seeker",
+                        jobSeekerId,
+                        "New job posted: " + posting.getTitle(),
+                        "Applications are open until " + posting.getApplicationDeadline() + ".",
+                        NEW_JOB_POSTING,
+                        "/job.html?id=" + posting.getId(),
+                        "NEW_JOB_POSTING:" + posting.getId() + ":" + jobSeekerId))
+                .toList();
+        notifications.saveAllAndFlush(newJobNotifications);
+        newJobNotifications.forEach(this::publishAfterCommit);
+        return newJobNotifications.size();
+    }
+
+    private void publishAfterCommit(Notification notification) {
+        if (!TransactionSynchronizationManager.isActualTransactionActive()) {
+            notificationPush.publish(notification.getRecipientRole(), notification.getRecipientId(),
+                    NotificationResponse.from(notification));
+            return;
+        }
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                notificationPush.publish(notification.getRecipientRole(), notification.getRecipientId(),
+                        NotificationResponse.from(notification));
+            }
+        });
     }
 
     public record NotificationResponse(

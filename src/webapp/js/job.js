@@ -44,6 +44,7 @@
     $('#j-skills').innerHTML = j.skills.map(t => `<span class="tag">${esc(t)}</span>`).join('');
     $('#j-skills-sec').classList.toggle('hidden', !j.skills.length);
     $('#j-deadline').innerHTML = j.deadline ? `${icon('calendar')} Apply by ${esc(fmtDate(j.deadline))}` : '';
+    $('#save-job-control').innerHTML = window.CCSavedJobs.button(j.id);
     btn.innerHTML = `${icon('send')}Submit application`;
     $('#job').classList.remove('hidden');
   }

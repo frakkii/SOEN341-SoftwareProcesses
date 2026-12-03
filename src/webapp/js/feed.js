@@ -3,7 +3,7 @@
    social content, and posts created in the composer, likes and comments are not saved yet. */
 (function () {
   if (!window.CC) return;                       // redirecting to login
-  const { user, esc, icon, initials, store, toast, readImage, strength, api, jobView, fmtDate, colorFor } = CC;
+  const { user, esc, icon, initials, toast, readImage, strength, api, jobView, fmtDate, colorFor } = CC;
   const $ = s => document.querySelector(s);
   const feed = $('#feed');
 
@@ -50,7 +50,7 @@
         <span class="n-cm" data-base="${it.comments || 0}">${plural(it.comments || 0, 'comment')}</span></div>
       <div class="actions">
         ${actBtn('like', 'thumb', 'Like')}${actBtn('comment', 'comment', 'Comment')}${actBtn('share', 'share', 'Share')}
-        ${isJob ? actBtn('save', 'bookmark', 'Save', 'save') : ''}
+        ${isJob ? window.CCSavedJobs.button(it.postId) : ''}
         ${isJob ? `<button type="button" class="btn primary apply" data-act="apply">${icon('send')}Apply</button>` : ''}
       </div>
       <div class="cm-box hidden">
@@ -128,10 +128,6 @@
     if (act === 'like') {
       const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on);
       const n = post.querySelector('.n-likes'); n.textContent = plural(+n.dataset.base + (on ? 1 : 0), 'like');
-    } else if (act === 'save') {
-      const on = b.classList.toggle('on'); b.setAttribute('aria-pressed', on);
-      b.lastElementChild.textContent = on ? 'Saved' : 'Save';
-      toast(on ? 'Saved to your favourites.' : 'Removed from your favourites.');
     } else if (act === 'comment') {
       const box = post.querySelector('.cm-box'); box.classList.toggle('hidden');
       if (!box.classList.contains('hidden')) box.querySelector('input').focus();

@@ -54,7 +54,9 @@ public class JobPosting {
     @JoinColumn(name = "employer_id", insertable = false, updatable = false)
     private EmployerUser employer;
 
-    protected JobPosting() {}
+    protected JobPosting() {
+        // Only for JPA, which creates entities through a no-argument constructor
+    }
 
     public JobPosting(Integer employerId, String title, String department, String salary,
                       String requiredSkills, String description, LocalDate applicationDeadline,

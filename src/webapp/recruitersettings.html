@@ -25,6 +25,22 @@
         </section>
 
         <section class="rc-card rc-form-sec">
+            <h2>Professional profile</h2><p>Update your name, company and location.</p>
+            <form id="recruiter-profile">
+                <fieldset id="profile-fields" disabled style="border:0;padding:0;margin:0">
+                    <label class="rc-f"><span>First name</span><input name="name" maxlength="255" required></label>
+                    <label class="rc-f"><span>Last name</span><input name="surname" maxlength="255" required></label>
+                    <label class="rc-f"><span>Company name</span><input name="companyName" maxlength="255" required></label>
+                    <label class="rc-f"><span>City</span><input name="city" maxlength="50" required></label>
+                    <label class="rc-f"><span>Province/State</span><input name="provinceState" maxlength="50" required></label>
+                    <label class="rc-f"><span>Country</span><input name="country" maxlength="50" required></label>
+                    <button type="submit" class="btn primary">Save profile</button>
+                </fieldset>
+                <p id="profile-status" role="status"></p>
+            </form>
+        </section>
+
+        <section class="rc-card rc-form-sec">
             <h2>Appearance</h2><p>Saved on this device.</p>
             <label class="rc-switch"><span><b>Dark mode</b><small>Easier on the eyes in low light.</small></span>
                 <input type="checkbox" id="dark"></label>
@@ -65,6 +81,41 @@
       $("aName").textContent = (u.name + " " + u.surname).trim();
       $("aEmail").textContent = u.email;
       $("aCompany").textContent = u.companyName || "-";
+    });
+    const profileForm = $("recruiter-profile");
+    const profileFields = $("profile-fields");
+    const profileStatus = $("profile-status");
+
+    function showProfile(data) {
+      for (const key of ["name", "surname", "companyName", "city", "provinceState", "country"]) {
+        profileForm.elements[key].value = data[key] || "";
+      }
+      $("aName").textContent = data.name + " " + data.surname;
+      $("aEmail").textContent = data.email;
+      $("aCompany").textContent = data.companyName;
+      $("rc-name").textContent = data.name + " " + data.surname;
+      $("rc-company").textContent = data.companyName;
+      $("profile-badge").textContent = data.name.charAt(0).toUpperCase();
+      localStorage.setItem("userName", data.name);
+    }
+
+    RC.ready.then(async () => {
+      try {
+        showProfile(await RC.api("/api/recruiter/profile"));
+        profileFields.disabled = false;
+      } catch (err) { profileStatus.textContent = err.message; }
+    });
+
+    profileForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const body = Object.fromEntries(new FormData(profileForm));
+      profileFields.disabled = true;
+      profileStatus.textContent = "Saving...";
+      try {
+        showProfile(await RC.api("/api/recruiter/profile", { method: "PUT", body }));
+        profileStatus.textContent = "Profile updated.";
+      } catch (err) { profileStatus.textContent = err.message; }
+      finally { profileFields.disabled = false; }
     });
 </script>
 </body>

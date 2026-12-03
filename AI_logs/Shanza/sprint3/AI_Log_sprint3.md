@@ -845,3 +845,334 @@ class NotificationControllerTests {
 - The notification API is REST-based; the retained WebSocket configuration does not currently push notification events to clients.
 - Deadline reminders cover saved, open job postings that close within three days. Interview and follow-up dates are not modeled yet, so reminders for those events need additional data and scheduling logic.
 - Confirm that the frontend expects the routes and JSON field names listed above; its documented contract was not present in the inspected workspace.
+
+#Other chat where i added the backend for the new postings
+### 1. Initial feature request
+
+**Prompt:** “Can you help me update the notification system backend by sending a notification to job seekers when a new job is posted?”
+
+**Response/action:** Inspected the posting endpoint, notification service and
+repository, notification UI type filtering, API contract, and integration tests.
+Implemented notification creation for each job seeker after a recruiter creates
+a posting. Added a notification type that the UI recognizes, and tested the
+posting workflow.
+
+### 2. Database environment variable pasted
+
+**Prompt:** The user pasted a PowerShell command setting a database-password
+environment variable.
+
+**Response:** Asked what they wanted done, recommended rotating the credential
+because it was shared in chat, and did not store it in source code or repeat it
+in this log.
+
+### 3. Backend configuration selected
+
+**Prompt:** The user selected “configure backend.”
+
+**Response/action:** Inspected the current Spring datasource settings and
+README. The backend already read its password from an environment variable, so
+no configuration change was made.
+
+### 4. User clarified the actual problem
+
+**Prompt:** “Sorry i sent you the wrong command. i successfully lauched my web app but the job seeker profile was not notified of the new posting”
+
+**Response/action:** Traced the recruiter posting form and the shared navigation
+notification badge. Found that the badge refreshed only on page load. Added
+unread-notification refresh on a timer and when the page regained focus, plus a
+toast for newly discovered notifications. The backend integration test passed.
+
+### 5. User reported the notification still did not arrive
+
+**Prompt:** “So again i tested the app but the job seeker does not recieve a notification when a recruiter posts a job. Can you fix this error. The user is supposed to recieve a notification when a recruiter posts a job”
+
+**Response/action:** Checked the recruiter form endpoint and confirmed it called
+the same creation endpoint used by the passing integration test. Made database
+flush completion explicit before a successful response and included the
+recipient count (`notifiedJobSeekers`) in that response. Updated the recruiter
+confirmation to display how many seekers received a notification. Tests passed
+after adjusting the test to compare with the actual seeker count in its database.
+
+### 6. User asked how to run tests
+
+**Prompt:** “how do i run the unit tests”
+
+**Response:** Provided Maven Wrapper commands for all backend tests and the
+notification integration test, and the Node command for frontend tests. Noted
+that backend tests use H2 and do not require the Supabase password.
+
+### 7. User asked for pull-request commands
+
+**Prompt:** “ok the changes you made worked can you give me the commands to make a pull request to github”
+
+**Response:** Supplied PowerShell commands to check status, create/use a feature
+branch, stage the notification files, run `git diff --cached --check`, commit,
+push, and create a PR using GitHub CLI.
+
+### 8. User showed that changes were unstaged
+
+**Prompt:** The user pasted `git status` output showing the notification files
+as modified and `NotificationPushService.java` as untracked.
+
+**Response:** Recommended staging the changes with `git add -A`, checking the
+staged diff, then committing and pushing.
+
+### 9. User reported the push refspec error
+
+**Prompt:** The user pasted an error saying
+`feature/live-job-notifications` did not match a source ref.
+
+**Response/action:** Checked the repository state: the current branch was
+`main`, and the notification commit was already on local `main`. Recommended
+creating the feature branch at that commit and pushing it.
+
+### 10. User reported GitHub CLI was unavailable
+
+**Prompt:** The user reported that `gh` was not recognized, while the feature
+branch had successfully been pushed and set to track its remote.
+
+**Response:** Provided a GitHub Compare URL and instructions to verify base
+`main` and compare `feature/live-job-notifications`, then create the PR in the
+browser.
+
+### 11. User reported the notification was not real time
+
+**Prompt:** “for some reason the changes only work when i log off of the job seeker account. there's no notification in real time. is there any way to fix this?”
+
+**Response/action:** Found that polling only approximated real time. Added an
+authenticated Server-Sent Events (SSE) stream. The backend publishes
+notifications to the matching role and user after the transaction commits. The
+frontend listens for events, updates the badge, displays a toast, and refreshes
+the open Notifications page. Periodic polling remains as a fallback.
+
+### 12. User said a new seeker session still did not receive updates
+
+**Prompt:** “i currently have the seeion open for the job seeker part and it still does not send a notification”
+
+**Response:** Asked whether the backend had restarted after the SSE change, if a
+new job was posted after the seeker page opened, what the stream status was,
+and whether the Notifications page showed the job.
+
+### 13. User confirmed they opened a new session
+
+**Prompt:** “i opened a new session after the changes you made”
+
+**Response:** Explained that the stream should receive postings made after it
+connects and requested Network-panel status and whether the notification
+appeared in the list.
+
+### 14. User described the list changing after logging out and back in
+
+**Prompt:** The user said they were unsure of request status and that the
+notification appeared after logging back in as the seeker, but refreshing the
+Notifications page after posting showed no notifications.
+
+**Response:** Asked for the seeker tab's `GET /api/notifications` status and
+response shape, without cookies, tokens, or personal data.
+
+### 15. User said Network showed no errors
+
+**Prompt:** The user reported they were unsure of the API response, the old
+notifications disappeared after refresh, and no errors appeared.
+
+**Response/action:** Suspected the recruiter login had replaced the seeker
+session because tabs in one browser profile share cookies and local storage.
+Explained that the backend invalidates an earlier login session when another
+account logs in.
+
+### 16. User corrected the browser-session assumption
+
+**Prompt:** “yes both are already seperate profiles on two different tabs”
+
+**Response:** Asked the user to confirm actual browser-profile isolation (separate
+cookie stores, not simply two tabs), and to inspect the notification GET request
+and SSE stream in DevTools.
+
+### 17. User confirmed both tabs were in the same profile
+
+**Prompt:** The user clarified that both were in the same browser profile and
+that there was no request error.
+
+**Response:** Explained that two tabs share one browser session and local
+storage, so logging in as recruiter replaces the seeker's session. Recommended
+using separate browser profiles or browsers.
+
+### 18. User confirmed separate browsers fixed it
+
+**Prompt:** “ok opening 2 different browser worked. can you give me the commands to make a oull request to github”
+
+**Response:** Repeated the PowerShell stage/check/commit/push commands and
+GitHub CLI PR command.
+
+### 19. User reported the feature branch did not exist
+
+**Prompt:** The user pasted the `src refspec` error from pushing the suggested
+branch.
+
+**Response/action:** Checked the repository and found the commit on `main`,
+created no branch or commit on the user's behalf, and provided the command to
+create `feature/live-job-notifications` at the current commit and push it.
+
+### 20. User reported GitHub CLI was missing
+
+**Prompt:** The user said the push succeeded, but `gh pr create` failed because
+`gh` was not installed.
+
+**Response:** Provided a compare-page URL and directions for creating the PR in
+the GitHub website. No PR creation was confirmed in the chat.
+
+### 21. User requested a chat log
+
+**Prompt:** “from this chat, can you write every exchange with the prompt with your response and the code you added”
+
+**Response:** Prepared to write the conversation and implementation record.
+
+### 22. User specified a new file
+
+**Prompt:** “in a new md file. don't touch Sprint2_MemberContribution.md”
+
+**Response/action:** This document is the new Markdown file. The existing
+`documentation/Sprint2_MemberContribution.md` was not edited.
+
+## Code and documentation added or changed
+
+### Backend: persist one notification per job seeker
+
+- `PersonUserRepository.findAllIds()` queries the IDs of all job seekers.
+- `NotificationService.NEW_JOB_POSTING` identifies the new notification type.
+- `NotificationService.notifyJobSeekersOfNewPosting(...)` creates one unread
+  notification per seeker, with a title, deadline message, `/job.html?id=...`
+  link, and a per-post/per-recipient deduplication key.
+- Notifications are flushed before a successful posting response. The response
+  includes `notifiedJobSeekers` so the recruiter can see how many recipients
+  were found.
+- Job posting creation and notification persistence are wrapped in a
+  transaction.
+
+The core notification creation code:
+
+```java
+@Transactional
+public int notifyJobSeekersOfNewPosting(JobPosting posting) {
+    List<Notification> newJobNotifications = jobSeekers.findAllIds().stream()
+            .map(jobSeekerId -> new Notification(
+                    "Job Seeker",
+                    jobSeekerId,
+                    "New job posted: " + posting.getTitle(),
+                    "Applications are open until " + posting.getApplicationDeadline() + ".",
+                    NEW_JOB_POSTING,
+                    "/job.html?id=" + posting.getId(),
+                    "NEW_JOB_POSTING:" + posting.getId() + ":" + jobSeekerId))
+            .toList();
+    notifications.saveAllAndFlush(newJobNotifications);
+    newJobNotifications.forEach(this::publishAfterCommit);
+    return newJobNotifications.size();
+}
+```
+
+The repository query added to retrieve only seeker IDs:
+
+```java
+@Query("select person.id from PersonUser person")
+List<Integer> findAllIds();
+```
+
+### Live stream implementation excerpts
+
+The authenticated stream endpoint uses the same session recipient validation
+as the notification-list endpoint:
+
+```java
+@GetMapping(path = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
+public SseEmitter stream(HttpSession session) {
+    Recipient recipient = recipient(session);
+    return notificationPush.subscribe(recipient.role(), recipient.id());
+}
+```
+
+`NotificationPushService` tracks open emitters by role and user ID and sends a
+named SSE event:
+
+```java
+public void publish(String role, Integer userId, NotificationResponse notification) {
+    Set<SseEmitter> activeSubscribers = subscribers.get(new Recipient(role, userId));
+    if (activeSubscribers == null) {
+        return;
+    }
+
+    for (SseEmitter emitter : activeSubscribers) {
+        try {
+            emitter.send(SseEmitter.event().name("notification").data(notification));
+        } catch (IOException exception) {
+            remove(new Recipient(role, userId), emitter);
+            emitter.completeWithError(exception);
+            logger.warn("Could not deliver a live notification; the subscriber was disconnected.", exception);
+        }
+    }
+}
+```
+
+The service registers delivery for after commit:
+
+```java
+TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+    @Override
+    public void afterCommit() {
+        notificationPush.publish(notification.getRecipientRole(), notification.getRecipientId(),
+                NotificationResponse.from(notification));
+    }
+});
+```
+
+### Backend: authenticated live event delivery
+
+- Added `NotificationPushService`, which keeps SSE emitters indexed by
+  authenticated role and user ID, sends notification events only to that
+  recipient, and removes disconnected emitters.
+- Added authenticated `GET /api/notifications/stream`, producing
+  `text/event-stream`.
+- `NotificationService` publishes notifications after the transaction commits,
+  so a live event is not sent for data that later rolls back.
+- Existing list, unread-count, and mark-read APIs remain in place.
+
+### Frontend
+
+- Added `NEW_JOB_POSTING` to `notificationLogic.js` as a job-seeker notification
+  type with a briefcase icon.
+- The shared `shell.js` opens the SSE stream, updates the unread badge and shows
+  a toast for live notifications. It refreshes on focus and every 30 seconds as
+  fallback behavior.
+- `notifications.js` reloads the rendered notification list when a live event
+  arrives.
+- The recruiter posting form displays the number of job seekers notified.
+
+### Tests and contract
+
+- Added notification integration coverage for delivery to all seekers, absence
+  of recruiter notifications, response recipient count, and SSE event delivery.
+- Added an unauthenticated-stream check.
+- Updated frontend notification-type tests and the notification API contract.
+- `mvn clean -Dtest=NotificationControllerTests test` passed with 7 tests.
+- `git diff --check` passed. Frontend Node tests could not run in the environment
+  because Node.js was unavailable.
+
+## Files changed during the work
+
+- `documentation/notifications/frontend-api-contract.md`
+- `src/backend/src/main/java/com/example/demo/controller/JobPostingController.java`
+- `src/backend/src/main/java/com/example/demo/controller/NotificationController.java`
+- `src/backend/src/main/java/com/example/demo/repository/PersonUserRepository.java`
+- `src/backend/src/main/java/com/example/demo/service/NotificationPushService.java`
+- `src/backend/src/main/java/com/example/demo/service/NotificationService.java`
+- `src/backend/src/test/java/com/example/demo/controller/NotificationControllerTests.java`
+- `src/webapp/createposting.html`
+- `src/webapp/js/notificationLogic.js`
+- `src/webapp/js/notifications.js`
+- `src/webapp/js/shell.js`
+- `src/webapp/tests/notificationLogic.test.js`
+
+The actual notification workflow was verified successfully in two different
+browsers. The conversation does not confirm whether the pull request was
+ultimately created.
+
