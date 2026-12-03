@@ -43,7 +43,9 @@ For each member, list:
 - Code reviews: _[add pull request links]_
 - Final demo video (Sprint 4 Part 1): scripted and recorded the demo video
 - Checked the AI features before the final presentation (2026-12-03): updated to the latest `main`, installed the frontend tooling, confirmed the backend builds, all 193 backend and 74 frontend tests pass and lint is clean, and ran the app locally to confirm both AI features start (demo mode without an API key)
-- AI log: `AI_logs/Donald/Sprint4/`
+- Fixed `npm test` on Node 21+ (the script passed a folder, which newer Node treats as a file name) and replaced 3 duplicated HTML escape helpers with the shared `CC.esc` / `RC.esc`. PR [#222](https://github.com/frakkii/SOEN341-SoftwareProcesses/pull/222) (merged 2026-12-03)
+- Home feed posts saved to the database (branch `feature/feed-posts`): migration `V16__create_feed_posts.sql` with a `feed_post` table, `GET/POST /api/posts` and `DELETE /api/posts/{id}` (only the author can delete), checks on post length and photos (only image data URLs, so a script or link can't be stored), and the feed now loads posts from the database between job cards, saves new posts from the composer and shows a Delete button on your own posts. Seeded 7 sample accounts (4 job seekers, 3 recruiters) that cannot log in, with 8 sample posts. 8 new backend tests (`FeedPostControllerTests`); 208 backend and 74 frontend tests pass, 0 static analysis findings. Tested by hand on local H2 and on Supabase. Likes and comments are still not saved
+- AI log: `AI_logs/Donald/Sprint4/` (task 1 setup, AI check and presentation review; task 2 code fixes and feed posts)
 - **Time spent:** 4 Hours
 
 ## Shanza Riasat (40337845)
