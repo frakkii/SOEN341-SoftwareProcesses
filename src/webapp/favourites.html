@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerConnect - Favourited Postings</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<main class="wrap">
+    <header class="page-title">
+        <h1>Favourited postings</h1>
+        <p>Review and manage the jobs you have saved.</p>
+    </header>
+
+    <div class="results-bar">
+        <h2 id="favourites-count" aria-live="polite">Your saved jobs</h2>
+        <button type="button" class="btn" id="refresh-favourites">Refresh</button>
+    </div>
+
+    <p class="card empty hidden" id="favourites-loading" role="status">Loading your favourited postings…</p>
+    <p class="card empty hidden" id="favourites-empty">
+        You have no favourited postings yet.
+        <br><br>
+        <a class="btn primary" href="jobs.html">Browse postings</a>
+    </p>
+    <p class="card empty hidden" id="favourites-error" role="alert"></p>
+    <div class="results" id="favourites-results" aria-live="polite"></div>
+</main>
+
+<script src="js/notificationLogic.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/savedJobs.js"></script>
+<script src="js/favouritesLogic.js"></script>
+<script src="js/favourites.js"></script>
+</body>
+</html>
