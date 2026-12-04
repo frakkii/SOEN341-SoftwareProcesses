@@ -209,6 +209,12 @@
       if (demoEnabled) return demoStore.get();
       return api('/api/notifications');
     },
+    async getPreferences() {
+      return api('/api/notifications/preferences');
+    },
+    async savePreferences(preferences) {
+      return api('/api/notifications/preferences', { method: 'PUT', body: preferences });
+    },
     async getUnread() {
       if (demoEnabled) return demoStore.get().filter(N.isUnread);
       return api('/api/notifications?unreadOnly=true');

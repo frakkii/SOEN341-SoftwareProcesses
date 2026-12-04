@@ -37,6 +37,27 @@ test('each type goes to exactly one role', () => {
   assert.deepEqual(N.allowedTypes(true), ['NEW_APPLICATION']);
 });
 
+test('preferences default to enabled and include only categories for the current role', () => {
+  assert.deepEqual(N.preferencesForRole([], false), [
+    { type: 'APPLICATION_STATUS_UPDATED', enabled: true },
+    { type: 'INTERVIEW_INVITATION', enabled: true },
+    { type: 'DEADLINE_REMINDER', enabled: true },
+    { type: 'NEW_JOB_POSTING', enabled: true }
+  ]);
+  assert.deepEqual(N.preferencesForRole([
+    { type: 'APPLICATION_STATUS_UPDATED', enabled: false },
+    { type: 'NEW_APPLICATION', enabled: false }
+  ], false), [
+    { type: 'APPLICATION_STATUS_UPDATED', enabled: false },
+    { type: 'INTERVIEW_INVITATION', enabled: true },
+    { type: 'DEADLINE_REMINDER', enabled: true },
+    { type: 'NEW_JOB_POSTING', enabled: true }
+  ]);
+  assert.deepEqual(N.preferencesForRole([], true), [
+    { type: 'NEW_APPLICATION', enabled: true }
+  ]);
+});
+
 // ---- Which notifications are shown ----
 
 test('a job seeker sees seeker notifications but not recruiter ones', () => {

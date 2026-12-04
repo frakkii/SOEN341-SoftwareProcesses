@@ -4,9 +4,12 @@ import com.example.demo.dto.ApplicationResponse;
 import com.example.demo.dto.UploadedDocument;
 import com.example.demo.exception.ApplicationException;
 import com.example.demo.model.Application;
+import com.example.demo.model.ApplicationStatus;
+import com.example.demo.model.ApplicationStatusHistory;
 import com.example.demo.model.EmployerUser;
 import com.example.demo.model.JobPosting;
 import com.example.demo.repository.ApplicationRepository;
+import com.example.demo.repository.ApplicationStatusHistoryRepository;
 import com.example.demo.repository.EmployerUserRepository;
 import com.example.demo.repository.JobPostingRepository;
 import com.example.demo.repository.ResumeRepository;
@@ -15,7 +18,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
@@ -31,21 +39,25 @@ public class ApplicationService {
     private static final Logger log = LoggerFactory.getLogger(ApplicationService.class);
 
     private final ApplicationRepository applications;
+    private final ApplicationStatusHistoryRepository statusHistory;
     private final ResumeRepository resumes;
     private final JobPostingRepository postings;
     private final EmployerUserRepository employers;
     private final NotificationService notifications;
 
-    public ApplicationService(ApplicationRepository applications, ResumeRepository resumes,
+    public ApplicationService(ApplicationRepository applications, ApplicationStatusHistoryRepository statusHistory,
+                              ResumeRepository resumes,
                               JobPostingRepository postings, EmployerUserRepository employers,
                               NotificationService notifications) {
         this.applications = applications;
+        this.statusHistory = statusHistory;
         this.resumes = resumes;
         this.postings = postings;
         this.employers = employers;
         this.notifications = notifications;
     }
 
+    @Transactional
     public ApplicationResponse submitApplication(Integer personId, Integer postId) {
         return submitApplication(personId, postId, (String) null);
     }
@@ -97,6 +109,7 @@ public class ApplicationService {
             throw new ApplicationException(HttpStatus.INTERNAL_SERVER_ERROR,
                     "Your application couldn't be saved. Please try again.", e);
         }
+        statusHistory.save(new ApplicationStatusHistory(saved.getId(), ApplicationStatus.APPLIED, saved.getAppliedAt()));
         JobPosting posting = postings.findById(postId).orElseThrow();
         notifications.create(
                 "Recruiter",
@@ -143,6 +156,13 @@ public class ApplicationService {
 
     // Adds each application's job title and company, loading the postings and employers in two queries
     private List<ApplicationResponse> describe(List<Application> list) {
+        List<Long> applicationIds = list.stream().map(Application::getId).toList();
+        Map<Long, List<ApplicationStatusHistory>> histories = new HashMap<>();
+        if (!applicationIds.isEmpty()) {
+            statusHistory.findByApplicationIdInOrderByEnteredAtAscIdAsc(applicationIds)
+                    .forEach(entry -> histories.computeIfAbsent(entry.getApplicationId(), id -> new ArrayList<>())
+                            .add(entry));
+        }
         Map<Integer, JobPosting> postingsById = postings.findAllById(
                         list.stream().map(Application::getPostId).distinct().toList()).stream()
                 .collect(Collectors.toMap(JobPosting::getId, Function.identity()));
@@ -152,9 +172,40 @@ public class ApplicationService {
 
         return list.stream().map(a -> {
             JobPosting posting = postingsById.get(a.getPostId());
+            List<ApplicationStatusHistory> history = histories.getOrDefault(a.getId(), List.of());
+            boolean historyAvailable = hasCompleteHistory(a, history);
             return ApplicationResponse.from(a,
                     posting == null ? null : posting.getTitle(),
-                    posting == null ? null : companies.get(posting.getEmployerId()));
+                    posting == null ? null : companies.get(posting.getEmployerId()),
+                    historyAvailable,
+                    historyAvailable ? stageDurations(history) : List.of());
+        }).toList();
+    }
+
+    private static boolean hasCompleteHistory(Application application, List<ApplicationStatusHistory> history) {
+        if (history.isEmpty()
+                || history.get(0).getStatus() != ApplicationStatus.APPLIED
+                || history.get(history.size() - 1).getStatus() != application.getStatus()
+                || history.get(history.size() - 1).getExitedAt() != null) {
+            return false;
+        }
+        for (int i = 0; i < history.size() - 1; i++) {
+            if (history.get(i).getExitedAt() == null
+                    || history.get(i).getExitedAt().isAfter(history.get(i + 1).getEnteredAt())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static List<ApplicationResponse.StageDuration> stageDurations(List<ApplicationStatusHistory> history) {
+        Instant now = Instant.now();
+        return history.stream().map(entry -> {
+            boolean active = entry.getExitedAt() == null;
+            Instant end = active ? now : entry.getExitedAt();
+            long elapsedSeconds = Math.max(0, Duration.between(entry.getEnteredAt(), end).getSeconds());
+            return new ApplicationResponse.StageDuration(
+                    entry.getStatus().getLabel(), entry.getEnteredAt(), entry.getExitedAt(), elapsedSeconds, active);
         }).toList();
     }
 

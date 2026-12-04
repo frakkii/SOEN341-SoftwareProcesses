@@ -16,6 +16,18 @@
         <p>Stay up to date with your applications, interviews and deadlines.</p>
         <p class="demo-banner hidden" id="demo-banner">DEMO DATA — temporary frontend preview</p>
     </header>
+    <section class="card notification-settings" aria-labelledby="notification-settings-title">
+        <h2 id="notification-settings-title">Notification settings</h2>
+        <p>Choose which types of in-app notifications you receive. All categories are on by default.</p>
+        <form id="notification-preferences">
+            <fieldset id="notification-preference-options" disabled>
+                <legend class="visually-hidden">Notification categories</legend>
+                <div id="notification-preference-list"></div>
+            </fieldset>
+            <p id="notification-preference-message" role="status" aria-live="polite"></p>
+            <button type="submit" class="btn primary" id="save-notification-preferences" disabled>Save preferences</button>
+        </form>
+    </section>
     <section class="notification-list" id="notifications" aria-live="polite">
         <p class="card empty">Loading notifications...</p>
     </section>

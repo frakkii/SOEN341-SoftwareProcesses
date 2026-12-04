@@ -31,6 +31,13 @@ as a fallback.
 The frontend uses `PATCH /api/notifications/{id}/read` when a real item is
 marked as read. Demo mode does not send this request.
 
+The Notifications page loads role-appropriate category preferences from
+`GET /api/notifications/preferences`, which returns a list of `{ type, enabled }`
+records. Missing preference records default to enabled. The page saves the
+complete role-appropriate set with `PUT /api/notifications/preferences`, using
+the same list as the request body. Disabled categories suppress future
+notifications for that user; existing notifications remain unchanged.
+
 ## Temporary demo mode
 
 Open `notifications.html?demoNotifications=1` to render four in-memory demo

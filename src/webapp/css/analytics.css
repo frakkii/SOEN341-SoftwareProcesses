@@ -23,6 +23,12 @@
 .stat.rejected{--bar:#dc2626}
 .stat.other{--bar:#94a3b8}
 .status.other{background:#f1f5f9;color:#475569}
+.stage-duration{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.stage-duration h4{font-size:.92rem}
+.stage-duration ul{display:grid;gap:5px;margin:8px 0 0;padding:0;list-style:none}
+.stage-duration li{display:flex;justify-content:space-between;gap:12px;color:var(--ink2);font-size:.82rem}
+.stage-duration li span:last-child{font-variant-numeric:tabular-nums;font-weight:700}
+.history-unavailable{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem;font-weight:700}
 
 /* ---------- Charts ---------- */
 .chart-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:22px;margin-bottom:30px}
