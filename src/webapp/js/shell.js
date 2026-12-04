@@ -160,11 +160,11 @@
     <a href="#" data-logout>Log out</a>` : `
     <a href="home.html" class="${cur('home.html').trim()}">Home</a>
     <a href="jobs.html" class="${cur('jobs.html', 'job.html').trim()}">Postings</a>
-    <div class="dd${cur('resume.html', 'applications.html')}">
+    <div class="dd${cur('resume.html', 'favourites.html', 'applications.html')}">
       <button type="button" class="dd-btn" aria-haspopup="true" aria-expanded="false">My Tools ${icon('chev')}</button>
       <div class="dd-menu"><div class="dd-panel">
         <a href="resume.html"><span class="ic g1">${icon('doc')}</span>My CVs &amp; Cover Letters</a>
-        <a href="favourites.html${cur('favourites.html')}"><span class="ic g3">${icon('star')}</span>Favourited Postings</a>
+        <a href="favourites.html" class="${cur('favourites.html').trim()}"><span class="ic g3">${icon('star')}</span>Favourited Postings</a>
         <a href="applications.html"><span class="ic g2">${icon('chart')}</span>My Applications</a>
       </div></div>
     </div>
