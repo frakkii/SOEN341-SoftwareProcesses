@@ -136,6 +136,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .feed-bar h2{font-size:1.25rem}
 .empty{padding:36px;text-align:center;color:var(--muted)}
 .notification-page{max-width:980px}
+.notification-settings{margin-bottom:20px;padding:20px 22px}
+.notification-settings h2{font-size:1.1rem}
+.notification-settings>p{margin-top:6px;color:var(--muted)}
+.notification-settings fieldset{margin:14px 0;padding:0;border:0}
+.notification-settings fieldset:disabled{opacity:.65}
+#notification-preference-list{display:flex;flex-wrap:wrap;gap:10px 20px}
+.notification-preference{display:inline-flex;align-items:center;gap:8px;font-size:.9rem;font-weight:700}
+.notification-preference input{accent-color:var(--violet)}
+#notification-preference-message{min-height:1.5em;margin-bottom:8px;color:var(--muted)}
 .notification-list{display:grid;gap:14px}
 .notification{display:flex;align-items:flex-start;gap:16px;padding:20px 22px}
 .notification.unread{border-color:rgba(124,58,237,.35);box-shadow:0 8px 24px -12px rgba(124,58,237,.35)}

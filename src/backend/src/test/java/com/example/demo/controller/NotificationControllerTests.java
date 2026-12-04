@@ -137,6 +137,126 @@ class NotificationControllerTests {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/api/notifications/stream"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/notifications/preferences"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(put("/api/notifications/preferences")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[]"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void notificationPreferencesDefaultOnAndAreLimitedToTheSignedInRole() throws Exception {
+        MockHttpSession seeker = loggedInJobSeeker();
+        mockMvc.perform(get("/api/notifications/preferences").session(seeker))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(4))
+                .andExpect(jsonPath("$[0].type").value(NotificationService.APPLICATION_STATUS_UPDATED))
+                .andExpect(jsonPath("$[0].enabled").value(true))
+                .andExpect(jsonPath("$[1].type").value(NotificationService.INTERVIEW_INVITATION))
+                .andExpect(jsonPath("$[1].enabled").value(true))
+                .andExpect(jsonPath("$[2].type").value(NotificationService.DEADLINE_REMINDER))
+                .andExpect(jsonPath("$[2].enabled").value(true))
+                .andExpect(jsonPath("$[3].type").value(NotificationService.NEW_JOB_POSTING))
+                .andExpect(jsonPath("$[3].enabled").value(true));
+
+        MockHttpSession recruiter = loggedInRecruiter();
+        mockMvc.perform(get("/api/notifications/preferences").session(recruiter))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].type").value(NotificationService.NEW_APPLICATION))
+                .andExpect(jsonPath("$[0].enabled").value(true));
+
+        mockMvc.perform(put("/api/notifications/preferences")
+                        .session(recruiter)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[{\"type\":\"APPLICATION_STATUS_UPDATED\",\"enabled\":false}]"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void disablingCategoryPreservesExistingNotificationsAndOnlyAffectsThatUser() throws Exception {
+        MockHttpSession owner = loggedInJobSeeker();
+        Integer ownerId = (Integer) owner.getAttribute(AuthController.SESSION_USER_ID);
+        notifications.create("Job Seeker", ownerId, "Already received", "Existing update.",
+                NotificationService.APPLICATION_STATUS_UPDATED, null, null).orElseThrow();
+
+        mockMvc.perform(put("/api/notifications/preferences")
+                        .session(owner)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[{\"type\":\"APPLICATION_STATUS_UPDATED\",\"enabled\":false}]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].enabled").value(false))
+                .andExpect(jsonPath("$[1].enabled").value(true));
+
+        org.assertj.core.api.Assertions.assertThat(notifications.create(
+                "Job Seeker", ownerId, "Future update", "Should be suppressed.",
+                NotificationService.APPLICATION_STATUS_UPDATED, null, null)).isEmpty();
+        mockMvc.perform(get("/api/notifications").session(owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].title").value("Already received"));
+
+        MockHttpSession anotherUser = loggedInJobSeeker();
+        Integer anotherUserId = (Integer) anotherUser.getAttribute(AuthController.SESSION_USER_ID);
+        org.assertj.core.api.Assertions.assertThat(notifications.create(
+                "Job Seeker", anotherUserId, "Their update", "Still enabled.",
+                NotificationService.APPLICATION_STATUS_UPDATED, null, null)).isPresent();
+        mockMvc.perform(get("/api/notifications/preferences").session(anotherUser))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].enabled").value(true));
+    }
+
+    @Test
+    void disabledPreferencesSuppressRecruiterStatusAndNewPostingEvents() throws Exception {
+        MockHttpSession seeker = loggedInJobSeeker();
+        MockHttpSession recruiter = loggedInRecruiter();
+        mockMvc.perform(put("/api/notifications/preferences")
+                        .session(seeker)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[{\"type\":\"INTERVIEW_INVITATION\",\"enabled\":false},"
+                                + "{\"type\":\"NEW_JOB_POSTING\",\"enabled\":false}]"))
+                .andExpect(status().isOk());
+
+        String posting = mockMvc.perform(post("/api/postings/create")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"title\":\"QA Tester\",\"department\":\"Engineering\",\"salary\":\"$60k\","
+                                + "\"requiredSkills\":\"Selenium\",\"description\":\"Test things\","
+                                + "\"location\":\"Montreal, QC\","
+                                + "\"applicationDeadline\":\"" + LocalDate.now().plusDays(14) + "\"}")
+                        .session(recruiter))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        Integer postId = com.jayway.jsonpath.JsonPath.read(posting, "$.postId");
+
+        mockMvc.perform(multipart("/api/resume")
+                        .file(new MockMultipartFile("resume", "cv.pdf", "application/pdf",
+                                ResumeControllerTests.contents("cv.pdf", "my resume")))
+                        .session(seeker))
+                .andExpect(status().isCreated());
+        String application = mockMvc.perform(post("/api/applications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"postId\":" + postId + "}")
+                        .session(seeker))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        Number applicationId = com.jayway.jsonpath.JsonPath.read(application, "$.application.id");
+
+        mockMvc.perform(patch("/api/recruiter/applications/" + applicationId + "/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"UNDER_REVIEW\"}")
+                        .session(recruiter))
+                .andExpect(status().isOk());
+        mockMvc.perform(patch("/api/recruiter/applications/" + applicationId + "/status")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"status\":\"INTERVIEW\"}")
+                        .session(recruiter))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/notifications").session(seeker))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].type").value(NotificationService.APPLICATION_STATUS_UPDATED));
     }
 
     @Test
@@ -144,7 +264,7 @@ class NotificationControllerTests {
         MockHttpSession ownerSession = loggedInJobSeeker();
         Integer ownerId = (Integer) ownerSession.getAttribute(AuthController.SESSION_USER_ID);
         Long notificationId = notifications.create("Job Seeker", ownerId, "Private", "Private message.",
-                NotificationService.APPLICATION_STATUS_UPDATED, null, null).getId();
+                NotificationService.APPLICATION_STATUS_UPDATED, null, null).orElseThrow().getId();
         MockHttpSession anotherSession = loggedInJobSeeker();
 
         mockMvc.perform(patch("/api/notifications/{id}/read", notificationId).session(anotherSession))
@@ -237,7 +357,11 @@ class NotificationControllerTests {
         MockHttpSession firstSeeker = loggedInJobSeeker();
         MockHttpSession secondSeeker = loggedInJobSeeker();
         MockHttpSession recruiter = loggedInRecruiter();
-        int seekerCount = jdbc.queryForObject("SELECT COUNT(*) FROM person_user", Integer.class);
+        int eligibleSeekerCount = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM person_user p WHERE NOT EXISTS (SELECT 1 FROM notification_preference np "
+                        + "WHERE np.recipient_role = 'Job Seeker' AND np.recipient_id = p.person_id "
+                        + "AND np.type = ? AND np.enabled = FALSE)",
+                Integer.class, NotificationService.NEW_JOB_POSTING);
         MvcResult notificationStream = mockMvc.perform(get("/api/notifications/stream").session(firstSeeker))
                 .andExpect(request().asyncStarted())
                 .andReturn();
@@ -249,7 +373,7 @@ class NotificationControllerTests {
                                 + "\"applicationDeadline\":\"" + LocalDate.now().plusDays(14) + "\"}")
                         .session(recruiter))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.notifiedJobSeekers").value(seekerCount))
+                .andExpect(jsonPath("$.notifiedJobSeekers").value(eligibleSeekerCount))
                 .andReturn().getResponse().getContentAsString();
         Integer postId = com.jayway.jsonpath.JsonPath.read(posting, "$.postId");
 

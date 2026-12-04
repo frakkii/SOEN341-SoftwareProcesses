@@ -35,6 +35,12 @@
     return listOf(data).filter(n => allowed.includes(typeOf(n)));
   }
 
+  function preferencesForRole(data, isRecruiter) {
+    const records = Array.isArray(data) ? data : (data && Array.isArray(data.preferences) ? data.preferences : []);
+    const saved = new Map(records.filter(p => p && typeof p.type === 'string').map(p => [p.type, p.enabled]));
+    return allowedTypes(isRecruiter).map(type => ({ type, enabled: saved.has(type) ? saved.get(type) === true : true }));
+  }
+
   const isUnread = n => n.read !== true && n.isRead !== true;
 
   // Unread notifications the user can actually see, as the badge shows them
@@ -58,5 +64,5 @@
     };
   }
 
-  return { TYPES, typeOf, allowedTypes, visible, isUnread, unreadCount, badgeText, view };
+  return { TYPES, typeOf, allowedTypes, preferencesForRole, visible, isUnread, unreadCount, badgeText, view };
 });

@@ -177,7 +177,11 @@ class ApplicationControllerTests {
                 .andExpect(jsonPath("$.application.jobTitle").value("Junior Developer"))
                 .andExpect(jsonPath("$.application.companyName").value("Acme Corp"))
                 .andExpect(jsonPath("$.application.status").value("Applied"))
-                .andExpect(jsonPath("$.application.appliedAt").isNotEmpty());
+                .andExpect(jsonPath("$.application.appliedAt").isNotEmpty())
+                .andExpect(jsonPath("$.application.historyAvailable").value(true))
+                .andExpect(jsonPath("$.application.stageDurations.length()").value(1))
+                .andExpect(jsonPath("$.application.stageDurations[0].stage").value("Applied"))
+                .andExpect(jsonPath("$.application.stageDurations[0].active").value(true));
 
         // Stored and linked to the right job seeker and posting
         Integer personId = personUsers.findByEmailIgnoreCase(email).orElseThrow().getId();
@@ -435,6 +439,18 @@ class ApplicationControllerTests {
 
         mockMvc.perform(get("/api/applications").session(other))
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void legacyApplicationWithoutHistoryReportsUnavailableInsteadOfGuessing() throws Exception {
+        MockHttpSession owner = jobSeekerWithResume();
+        Long applicationId = appliedId(owner, openPosting());
+        jdbc.update("DELETE FROM application_status_history WHERE application_id = ?", applicationId);
+
+        mockMvc.perform(get("/api/applications/{id}", applicationId).session(owner))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.historyAvailable").value(false))
+                .andExpect(jsonPath("$.stageDurations.length()").value(0));
     }
 
     @Test

@@ -102,6 +102,27 @@
     return months;
   }
 
+  function formatStageDuration(seconds) {
+    const totalMinutes = Math.floor(Math.max(0, Number(seconds) || 0) / 60);
+    const days = Math.floor(totalMinutes / 1440);
+    const hours = Math.floor((totalMinutes % 1440) / 60);
+    const minutes = totalMinutes % 60;
+    if (days) return days + 'd' + (hours ? ' ' + hours + 'h' : '');
+    if (hours) return hours + 'h' + (minutes ? ' ' + minutes + 'm' : '');
+    return minutes + 'm';
+  }
+
+  function stageHistory(app) {
+    if (!app || app.historyAvailable !== true || !Array.isArray(app.stageDurations) || !app.stageDurations.length) {
+      return null;
+    }
+    return app.stageDurations.map(stage => ({
+      stage: String(stage.stage || 'Unknown stage'),
+      active: stage.active === true,
+      duration: formatStageDuration(stage.elapsedSeconds)
+    }));
+  }
+
   // What the history list shows for the title (same fallback as the cards)
   const titleOf = a => a.jobTitle || ('Posting #' + a.postId);
 
@@ -127,6 +148,6 @@
 
   return {
     STATUSES, OTHER, normalizeStatus, statusInfo, parseDate, summarize, percentages,
-    statusBreakdown, monthlyCounts, filterApplications, sortApplications, titleOf
+    statusBreakdown, monthlyCounts, formatStageDuration, stageHistory, filterApplications, sortApplications, titleOf
   };
 });
