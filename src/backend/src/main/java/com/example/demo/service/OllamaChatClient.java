@@ -34,6 +34,9 @@ public class OllamaChatClient {
                 "messages", List.of(
                         Map.of("role", "system", "content", systemPrompt),
                         Map.of("role", "user", "content", userPrompt)),
+                // Qwen can emit its reasoning in message.thinking and leave message.content empty.
+                // These features need a final JSON answer, not a reasoning-only response.
+                "think", false,
                 "stream", false,
                 "format", "json",
                 "options", Map.of("temperature", 0.1, "num_predict", maxTokens));
@@ -57,9 +60,17 @@ public class OllamaChatClient {
             throw unavailable("The local AI returned an unexpected answer for " + feature + ". Please try again.", e);
         }
 
-        String content = response == null ? null : response.path("message").path("content").asText(null);
+        JsonNode message = response == null ? null : response.path("message");
+        String content = message == null ? null : message.path("content").asText(null);
         if (content == null || content.isBlank()) {
-            throw unavailable("The local AI returned no answer for " + feature + ". Please try again.");
+            // Avoid logging the prompt, resume, or model's thinking content: those may contain
+            // sensitive personal data. Metadata helps distinguish empty output from a bad response.
+            int thinkingLength = message == null ? 0 : message.path("thinking").asText("").length();
+            String doneReason = response == null ? "unknown" : response.path("done_reason").asText("unknown");
+            log.warn("Ollama returned empty content for {} (model={}, thinkingLength={}, doneReason={})",
+                    feature, model, thinkingLength, doneReason);
+            throw unavailable("The local AI returned no final answer for " + feature
+                    + ". Please try again. Check that Ollama supports the think=false option and that the model is available.");
         }
         try {
             return objectMapper.readValue(content, outputType);
