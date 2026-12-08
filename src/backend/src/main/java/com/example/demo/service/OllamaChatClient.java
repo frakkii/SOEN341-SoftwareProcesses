@@ -38,13 +38,23 @@ public class OllamaChatClient {
                 "format", "json",
                 "options", Map.of("temperature", 0.1, "num_predict", maxTokens));
 
-        JsonNode response;
+        String responseBody;
         try {
-            response = client.post().uri("/api/chat").body(request).retrieve().body(JsonNode.class);
+            // Read as text rather than asking RestClient to instantiate Jackson's abstract JsonNode.
+            // Spring Boot 4 uses Jackson 3 for HTTP conversion, while this client uses Jackson 2 APIs.
+            responseBody = client.post().uri("/api/chat").body(request).retrieve().body(String.class);
         } catch (RestClientException e) {
             log.warn("Could not call local Ollama for {}", feature, e);
             throw unavailable("The local AI couldn't be reached for " + feature
                     + ". Check that Ollama is running and the model is available.", e);
+        }
+
+        JsonNode response;
+        try {
+            response = responseBody == null ? null : objectMapper.readTree(responseBody);
+        } catch (JsonProcessingException e) {
+            log.warn("Ollama returned an invalid response envelope for {}", feature, e);
+            throw unavailable("The local AI returned an unexpected answer for " + feature + ". Please try again.", e);
         }
 
         String content = response == null ? null : response.path("message").path("content").asText(null);
