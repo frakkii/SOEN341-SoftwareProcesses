@@ -19,11 +19,12 @@ public class OllamaChatClient {
 
     private static final Logger log = LoggerFactory.getLogger(OllamaChatClient.class);
     private final RestClient client;
-    private final ObjectMapper objectMapper;
+    // Keep an Ollama-specific mapper here instead of requiring a Spring ObjectMapper bean. This
+    // also works when Jackson is on the classpath but Boot's Jackson auto-configuration is absent.
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
-    public OllamaChatClient(RestClient client, ObjectMapper objectMapper) {
+    public OllamaChatClient(RestClient client) {
         this.client = client;
-        this.objectMapper = objectMapper;
     }
 
     public <T> T ask(String model, String systemPrompt, String userPrompt, Class<T> outputType, int maxTokens,

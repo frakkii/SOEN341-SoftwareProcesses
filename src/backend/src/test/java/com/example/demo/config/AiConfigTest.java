@@ -5,7 +5,6 @@ import com.example.demo.service.DemoResumeAdvisor;
 import com.example.demo.service.OllamaChatClient;
 import com.example.demo.service.OllamaJobMatcher;
 import com.example.demo.service.OllamaResumeAdvisor;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.client.RestClient;
 
@@ -16,12 +15,13 @@ class AiConfigTest {
 
     private final AiConfig config = new AiConfig();
     private final OllamaChatClient ollama = new OllamaChatClient(
-            RestClient.builder().baseUrl("http://localhost:11434").build(), new ObjectMapper());
+            RestClient.builder().baseUrl("http://localhost:11434").build());
 
     @Test
     void ollamaIsTheDefaultAndIsUsedForBothFeatures() {
         assertThat(config.resumeAdvisor("ollama", "", "qwen3.5:9b", ollama))
-                .isInstanceOf(OllamaResumeAdvisor.class).extracting("demo").isNull();
+                .isInstanceOf(OllamaResumeAdvisor.class);
+        assertThat(config.resumeAdvisor("ollama", "", "qwen3.5:9b", ollama).isDemo()).isFalse();
         assertThat(config.jobMatcher("ollama", "", "qwen3.5:9b", ollama))
                 .isInstanceOf(OllamaJobMatcher.class);
         assertThat(config.jobMatcher("ollama", "", "qwen3.5:9b", ollama).isDemo()).isFalse();

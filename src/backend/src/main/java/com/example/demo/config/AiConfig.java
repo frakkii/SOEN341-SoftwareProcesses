@@ -10,7 +10,6 @@ import com.example.demo.service.OllamaChatClient;
 import com.example.demo.service.OllamaJobMatcher;
 import com.example.demo.service.OllamaResumeAdvisor;
 import com.example.demo.service.ResumeAdvisor;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -26,9 +25,8 @@ public class AiConfig {
     private static final Logger log = LoggerFactory.getLogger(AiConfig.class);
 
     @Bean
-    public OllamaChatClient ollamaChatClient(@Value("${careerconnect.ai.ollama.base-url:http://localhost:11434}") String baseUrl,
-                                             ObjectMapper objectMapper) {
-        return new OllamaChatClient(RestClient.builder().baseUrl(baseUrl).build(), objectMapper);
+    public OllamaChatClient ollamaChatClient(@Value("${careerconnect.ai.ollama.base-url:http://localhost:11434}") String baseUrl) {
+        return new OllamaChatClient(RestClient.builder().baseUrl(baseUrl).build());
     }
 
     @Bean
